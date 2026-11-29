@@ -9,7 +9,7 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.TextureView;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -38,7 +38,9 @@ import java.util.Map;
 
 /**
  * Multi-screen: up to four live channels at once, each in its own box. Each box is an ExoPlayer
- * drawing on a TextureView, laid over the app (like the preview box) at the rectangle the page gives.
+ * drawing on a SurfaceView placed over the app window (media overlay) at the rectangle the page
+ * gives. Unlike a TextureView, a SurfaceView's frames go straight to the display hardware, so the
+ * app doesn't redraw itself for every video frame of every box (that is what made the app crawl).
  * Only one box is heard at a time. These players are separate from the main player, which the app
  * stops while multi-screen is open.
  */
@@ -49,8 +51,7 @@ class MultiScreen {
     private static class Slot {
         ExoPlayer player;
         FrameLayout box;
-        TextureView texture;
-        View shutter;
+        SurfaceView surface;
         String url;
         Map<String, String> headers;
         boolean hls, triedOther;
@@ -134,11 +135,9 @@ class MultiScreen {
         s.box = new FrameLayout(ctx);
         s.box.setBackgroundColor(Color.BLACK);
         s.box.setClipChildren(true);
-        s.texture = new TextureView(ctx);
-        s.box.addView(s.texture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
-        s.shutter = new View(ctx);
-        s.shutter.setBackgroundColor(Color.BLACK);
-        s.box.addView(s.shutter, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        s.surface = new SurfaceView(ctx);
+        s.surface.setZOrderMediaOverlay(true);
+        s.box.addView(s.surface, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         s.box.setVisibility(View.GONE);
         root.addView(s.box, new FrameLayout.LayoutParams(1, 1));
 
@@ -155,7 +154,7 @@ class MultiScreen {
         ExoPlayer p = new ExoPlayer.Builder(ctx, renderers).setLoadControl(load).setReleaseTimeoutMs(300).build();
         // No audio focus: with it, each player would pause the others when it starts.
         p.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), false);
-        p.setVideoTextureView(s.texture);
+        p.setVideoSurfaceView(s.surface);
         p.setTrackSelectionParameters(p.getTrackSelectionParameters().buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                 // Only the box being heard decodes its sound.
@@ -172,11 +171,6 @@ class MultiScreen {
                 if (state == Player.STATE_READY) slot.reconnects = 0;
                 Log.d(TAG, "slot " + index + " state " + state);
                 emit(index, state == Player.STATE_READY ? "playing" : state == Player.STATE_BUFFERING ? "buffering" : state == Player.STATE_ENDED ? "ended" : "idle", null);
-            }
-
-            @Override
-            public void onRenderedFirstFrame() {
-                slot.shutter.setVisibility(View.GONE);
             }
 
             @Override
@@ -207,7 +201,6 @@ class MultiScreen {
         s.reconnects = 0;
         s.rect = rect;
         s.videoW = s.videoH = 0;
-        s.shutter.setVisibility(View.VISIBLE);
         root.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         layout(i);
         prepare(s);
@@ -325,7 +318,7 @@ class MultiScreen {
         }
     }
 
-    /** Places a box at its rectangle, with the picture filling it (cropping a little if the shapes differ). */
+    /** Places a box at its rectangle, with the picture as big as fits in it (black bars if the shapes differ). */
     private void layout(int i) {
         Slot s = slots[i];
         if (s == null) return;
@@ -342,8 +335,8 @@ class MultiScreen {
         float va = s.videoW > 0 && s.videoH > 0 ? s.videoW * s.pixelRatio / s.videoH : 16f / 9f;
         float ba = (float) fw / fh;
         int sw, sh;
-        if (ba > va) { sw = fw; sh = Math.round(fw / va); } else { sh = fh; sw = Math.round(fh * va); }
-        s.texture.setLayoutParams(new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
+        if (ba > va) { sh = fh; sw = Math.round(fh * va); } else { sw = fw; sh = Math.round(fw / va); }
+        s.surface.setLayoutParams(new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
         s.box.setVisibility(View.VISIBLE);
         Log.d(TAG, "slot " + i + " box " + lp.leftMargin + "," + lp.topMargin + " " + fw + "x" + fh);
     }
