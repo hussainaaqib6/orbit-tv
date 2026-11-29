@@ -4,14 +4,15 @@ import { withStartup } from '../sources/loadState';
 import { useEffect, useState } from 'preact/hooks';
 import { renderSVG } from 'uqr';
 import { OrbitPlayer } from '../core/native';
-import { PLATFORM } from '../core/platform';
+import { IS_PHONE, PLATFORM } from '../core/platform';
 import { addSource, reload, sources } from '../sources/library';
 import { normaliseMac } from '../sources/stalker';
 import type { Source } from '../sources/types';
 import { toast } from '../ui/overlays';
 import { PHONE_PAGE } from './phonePage';
 
-export const pairingAvailable = PLATFORM === 'android';
+// Phones are the phone: the QR code is for TVs (typing with a remote is slow).
+export const pairingAvailable = PLATFORM === 'android' && !IS_PHONE;
 
 /** Turns the phone form into a playlist, or explains what is missing. */
 export function sourceFromPhone(f: Record<string, string>): Omit<Source, 'id' | 'enabled'> | string {

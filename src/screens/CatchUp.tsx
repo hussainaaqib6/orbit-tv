@@ -152,7 +152,7 @@ export function CatchUp() {
   return (
     <div class="screen">
       <div class="live-browse">
-        <Bar now={now} search={<SearchBox text={search.text} onText={search.setText} placeholder="Search catch-up channels" />} />
+        <Bar now={now} search={<SearchBox text={search.text} onText={search.setText} placeholder="Search channels" />} />
         <div class="cu-body">
           <aside class="cats" data-nav-group="cats" data-nav-scope="right up" ref={cats}>
             <div class="cats-list">

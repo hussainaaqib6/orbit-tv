@@ -77,3 +77,13 @@
 .p-ends { font-size: 0.95rem; font-weight: 600; color: var(--muted); text-align: right; margin-top: 0.2rem; }
 
 .seek-placeholder { height: 2.6rem; }
+
+/* Phones and other short screens: smaller buttons so the controls fit on one row, and the
+   "not playing" message sits between the title and the controls instead of over the seek bar. */
+@media (max-height: 500px) {
+  .pbtn { height: 2.7rem; min-width: 2.7rem; padding-left: 0.8rem; padding-right: 0.8rem; font-size: 0.85rem; }
+  .pbtn svg { width: 1.15rem; height: 1.15rem; }
+  .pbtn.big { width: 3.3rem; height: 3.3rem; }
+  .p-center { top: 4.2rem; bottom: 8.5rem; }
+  .p-subs.raised { bottom: 9.5rem; }
+}

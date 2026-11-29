@@ -926,3 +926,25 @@ body.video-preview .pv-info { margin: -1.2rem -1.2rem 0 0; padding: 1.2rem 1.2re
 .tvcode.compact { margin: 1rem 0 0; padding: 0.7rem 1rem; max-width: none; }
 .tvcode.compact .tvcode-value { font-size: 1.3rem; }
 .tvcode.compact .tvcode-how { font-size: 0.8rem; }
+
+/* ------------------------------ phones and short screens ------------------------------ */
+/* iPhone notch and rounded corners: keep everything inside the safe area (0 elsewhere). */
+#app { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); box-sizing: border-box; }
+/* Sign-in: the card scrolls if it is taller than the screen, instead of squashing its parts together. */
+.si-card { overflow-y: auto; scrollbar-width: none; }
+.si-card::-webkit-scrollbar { display: none; }
+.si-card > * { flex: none; }
+/* Footer tiles grow to fit their label (Multi-Screen) rather than letting it spill out. */
+.gx-foot .gx-tile { min-width: 5.4rem; width: auto; padding-left: 0.45rem; padding-right: 0.45rem; }
+@media (max-height: 500px) {
+  .si-screen { align-items: flex-start; overflow-y: auto; }
+  .si-card { max-height: none; margin: 0.6rem auto; padding: 0.9rem 1.5rem 1rem; }
+  .si-logo { font-size: 1.45rem; margin-bottom: 0.5rem; }
+  .si-card h2 { font-size: 1.05rem; }
+  .si-sub { margin: 0.1rem 0 0.6rem; }
+  .tvcode.compact { margin-top: 0.7rem; padding: 0.5rem 0.8rem; }
+  .gx-foot .gx-tile { min-width: 4.4rem; width: auto; }
+  .p-error { padding: 1rem 1.4rem; max-width: 30rem; }
+  .p-error h2 { font-size: 1.15rem; margin-bottom: 0.3rem; }
+  .p-error p { margin-bottom: 0.8rem; font-size: 0.9rem; }
+}
