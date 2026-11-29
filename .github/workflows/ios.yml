@@ -28,6 +28,10 @@ jobs:
         run: npm run build
       - name: Copy web app into the iOS project
         run: npx cap sync ios
+      - name: Version number (so signing apps can tell a newer build)
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.$GITHUB_RUN_NUMBER" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ios/App/App/Info.plist
       - name: Build
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
