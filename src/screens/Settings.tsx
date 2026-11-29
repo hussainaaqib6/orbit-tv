@@ -17,6 +17,7 @@ import { groupKey, isAdultGroup, unlocked, type Kind } from '../sources/restrict
 import { requirePin, setNewPin } from '../ui/pin';
 import { RemoteButtons, Themes } from './SettingsMore';
 import { push } from '../nav/router';
+import { TvCode } from '../ui/TvCode';
 import { checkForUpdate, installUpdate, myVersion, updateAvailable, updateStatus, updatesSupported } from '../core/updates';
 
 /** Sections, in a body each. */
@@ -156,6 +157,7 @@ function Playlists() {
   return (
     <>
       <h2>Playlists</h2>
+      <TvCode />
       <div class="stack">
         {sources.value.map(s => (
           <div key={s.id} class="source-row" style={{ background: 'var(--deck)' }}>

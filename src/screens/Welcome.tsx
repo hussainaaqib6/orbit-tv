@@ -7,6 +7,7 @@ import { Wordmark } from '../ui/brand';
 import { SourceForm } from './SourceForm';
 import { PairingPanel, pairingAvailable } from './PairingPanel';
 import { focusFirst } from '../nav/focus';
+import { TvCode } from '../ui/TvCode';
 
 export function Welcome() {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,6 +32,7 @@ export function Welcome() {
             </>
           )}
         </div>
+        <TvCode compact />
       </div>
     </div>
   );

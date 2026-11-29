@@ -144,3 +144,11 @@ Each published build includes `version.json`. The Android app checks it a little
 few hours; when a newer build is out, Home offers **Update now** (downloads and opens the installer) or
 **Later** (asks again the next day).
 
+
+## Remote set-up (admin page)
+
+Every TV shows a **TV code** on the sign-in screen and in Settings → Account. The admin page in
+`admin/` (published at https://hussainaaqib6.github.io/orbit-tv/ by `.github/workflows/pages.yml`)
+sends a customer's login to that TV: it is encrypted with a key made from the code and passed through
+the free ntfy.sh relay (kept there for at most 12 hours). The TV loads it, then answers whether the
+login worked, which the admin page shows. See `src/services/remoteSetup.ts`.

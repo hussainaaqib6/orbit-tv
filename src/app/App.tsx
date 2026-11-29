@@ -8,6 +8,7 @@ import { runShortcut, DEFAULT_MAP } from './shortcuts';
 import { applyTheme } from '../core/theme';
 import { focusScreen } from './Rail';
 import { checkForUpdate } from '../core/updates';
+import { checkRemoteSetup, fastCheck } from '../services/remoteSetup';
 import { Sheets, Dialog, Toasts, confirmDialog } from '../ui/overlays';
 import { PinPad } from '../ui/pin';
 import { PlayerOverlay } from '../player/PlayerOverlay';
@@ -105,6 +106,15 @@ export function App() {
     document.addEventListener('visibilitychange', back);
     return () => { clearTimeout(first); clearInterval(again); document.removeEventListener('visibilitychange', back); };
   }, []);
+
+  // Remote set-up: a login sent by the provider (see services/remoteSetup.ts). Checked after start and
+  // every few minutes; every few seconds while the TV code is on screen.
+  const fast = fastCheck.value > 0;
+  useEffect(() => {
+    const first = setTimeout(() => checkRemoteSetup(), fast ? 500 : 5000);
+    const again = setInterval(() => checkRemoteSetup(), fast ? 6000 : 5 * 60 * 1000);
+    return () => { clearTimeout(first); clearInterval(again); };
+  }, [fast]);
 
   // Put focus into each new screen (unless the player is full screen), and after the first load.
   // Coming back (Back): onto the element it was opened from.
