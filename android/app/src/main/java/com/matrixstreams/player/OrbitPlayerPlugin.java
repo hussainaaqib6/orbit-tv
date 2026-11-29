@@ -58,6 +58,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.BufferedReader;
 import java.io.File;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
 import java.io.InputStreamReader;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -613,6 +617,60 @@ public class OrbitPlayerPlugin extends Plugin {
         out.write(head.getBytes(StandardCharsets.UTF_8));
         out.write(b);
         out.flush();
+    }
+
+    /** This app's version, so it can tell whether a newer build has been published. */
+    @PluginMethod
+    public void appInfo(PluginCall call) {
+        try {
+            PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            JSObject r = new JSObject();
+            r.put("versionName", pi.versionName);
+            r.put("versionCode", android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : (long) pi.versionCode);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    /**
+     * Hands a downloaded update (an APK in the app's cache) to Android's installer. The first time,
+     * Android needs this app to be allowed to install apps: then its settings page is opened instead
+     * (where it exists) and `needsPermission` is returned, so the app can explain what to switch on.
+     */
+    @PluginMethod
+    public void installUpdate(PluginCall call) {
+        String path = call.getString("path");
+        if (path == null) { call.reject("No file"); return; }
+        android.content.Context ctx = getContext();
+        JSObject r = new JSObject();
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26 && !ctx.getPackageManager().canRequestPackageInstalls()) {
+                boolean opened = false;
+                try {
+                    Intent s = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName()));
+                    s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(s);
+                    opened = true;
+                } catch (Exception ignored) {
+                    // Some TVs have no such page; the app explains where the setting is instead.
+                }
+                r.put("needsPermission", true);
+                r.put("settingsOpened", opened);
+                call.resolve(r);
+                return;
+            }
+            File f = new File(path);
+            Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+            r.put("started", true);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
     }
 
     @PluginMethod

@@ -26,6 +26,10 @@ export interface OrbitPlayerPlugin {
   selectTrack(o: { type: 'audio' | 'text'; id: string | null }): Promise<void>;
   setSubtitleStyle(o: { scale: number; background: boolean; raised: boolean }): Promise<void>;
   exitApp(): Promise<void>;
+  /** This app's version (Android). */
+  appInfo(): Promise<{ versionName: string; versionCode: number }>;
+  /** Opens Android's installer for a downloaded update, or its permission page the first time. */
+  installUpdate(o: { path: string }): Promise<{ started?: boolean; needsPermission?: boolean; settingsOpened?: boolean }>;
   /** Serves `page` on the home network while the add-playlist screen is open; see PairingPanel. */
   startPairing(o: { page: string }): Promise<{ url: string }>;
   stopPairing(): Promise<void>;

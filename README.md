@@ -132,3 +132,15 @@ How the pieces fit:
 The Android signing key in `android/app/orbit-sideload.jks` is shared publicly. It only exists so sideloaded updates can install over each other. Make your own before publishing anywhere, and set it with `ORBIT_KEYSTORE`, `ORBIT_KEYSTORE_PASSWORD`, `ORBIT_KEY_ALIAS` and `ORBIT_KEY_PASSWORD`.
 
 Use Orbit only with streams you have the right to watch.
+
+## Signing and updates
+
+Release APKs are signed with the private Matrix 8K Player key, which is kept only in the repository's
+secrets (`ORBIT_KEYSTORE_B64`, `ORBIT_KEYSTORE_PASSWORD`) and never committed. The build refuses to
+publish an APK signed with any other key (it checks the certificate's SHA-256). Keep a safe copy of
+the key file and password: without them, no future version can install over the app.
+
+Each published build includes `version.json`. The Android app checks it a little after start and every
+few hours; when a newer build is out, Home offers **Update now** (downloads and opens the installer) or
+**Later** (asks again the next day).
+

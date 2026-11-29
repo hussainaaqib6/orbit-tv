@@ -812,3 +812,10 @@ body.video-preview .pv-info { margin: -1.2rem -1.2rem 0 0; padding: 1.2rem 1.2re
 .lb-title { display: flex; align-items: baseline; gap: 0.7rem; padding: 0.5rem 1.8rem 0.2rem; flex: none; }
 .lb-title b { font-size: 1.15rem; font-weight: 700; max-width: 70%; }
 .lb-title span { color: var(--muted); font-size: 0.82rem; }
+
+/* Home: "A new version is available" strip under the top bar. */
+.gx-update { display: flex; align-items: center; gap: 0.8rem; margin: 0.4rem auto 0; padding: 0.55rem 0.7rem 0.55rem 1rem; max-width: 92%;
+  border-radius: 0.5rem; background: #000c; border: 1px solid var(--accent-line); flex: none; }
+.gx-update > svg { width: 1.2rem; height: 1.2rem; color: var(--blue); flex: none; }
+.gx-update-text { font-size: 0.92rem; font-weight: 600; }
+.gx-update .btn { height: 2.4rem; padding: 0 1rem; font-size: 0.88rem; }

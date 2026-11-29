@@ -6,6 +6,7 @@
 // artwork to fetch and no rows to build, so it appears instantly.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { onAction } from '../nav/keys';
+import { updateAvailable, updateStatus, installUpdate, remindLater } from '../core/updates';
 import { focusEl } from '../nav/focus';
 import { catalog, favourites, errors, loaded, loading, loadingSince, reload, sources } from '../sources/library';
 import { Icon, type IconName } from '../ui/icons';
@@ -35,7 +36,7 @@ export function Home() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const rows = ['.gx-tools', '.gx-big', '.gx-foot'];
+    const rows = ['.gx-tools', '.gx-update', '.gx-big', '.gx-foot'];
     const onIn = (e: FocusEvent) => {
       const t = e.target as HTMLElement;
       for (const r of rows) if (t.closest(r)) lastIn.current[r] = t;
@@ -73,6 +74,15 @@ export function Home() {
           <IconBtn icon="refresh" label="Update contents" onClick={() => reload(true)} />
         </div>
       </header>
+
+      {updateAvailable.value && (
+        <div class="gx-update" data-nav-group>
+          <Icon name="refresh" />
+          <span class="gx-update-text">{updateStatus.value || 'A new version of Matrix 8K Player is available.'}</span>
+          <button class="btn primary" onClick={() => installUpdate()}>Update now</button>
+          <button class="btn quiet" onClick={() => remindLater()}>Later</button>
+        </div>
+      )}
 
       {nothing ? (
         <div class="empty">
