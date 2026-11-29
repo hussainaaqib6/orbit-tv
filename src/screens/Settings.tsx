@@ -17,6 +17,7 @@ import { groupKey, isAdultGroup, unlocked, type Kind } from '../sources/restrict
 import { requirePin, setNewPin } from '../ui/pin';
 import { RemoteButtons, Themes } from './SettingsMore';
 import { push } from '../nav/router';
+import { checkForUpdate, installUpdate, myVersion, updateAvailable, updateStatus, updatesSupported } from '../core/updates';
 
 /** Sections, in a body each. */
 const SECTIONS: { id: string; label: string; icon: IconName }[] = [
@@ -90,7 +91,7 @@ export const SETTINGS_INDEX: { id: string; label: string; section: string; words
   { id: 'themes', label: 'Colours & theme', section: 'themes', words: 'theme colours colors accent background font size appearance skin export import share' },
   { id: 'askBeforeExit', label: 'Ask before leaving the app', section: 'general', words: 'exit quit close confirm' },
   { id: 'tmdbKey', label: 'TMDB key (artwork and info)', section: 'services', words: 'tmdb artwork posters backdrops plot cast metadata' },
-  { id: 'about', label: 'About and remote control', section: 'about', words: 'version help remote buttons keys' },
+  { id: 'about', label: 'About and remote control', section: 'about', words: 'version update updates new check help remote buttons keys' },
 ];
 
 export function searchSettings(q: string) {
@@ -467,10 +468,29 @@ function Services() {
   );
 }
 
+function AppUpdate() {
+  const [msg, setMsg] = useState('');
+  const v = myVersion.value;
+  useEffect(() => { checkForUpdate(); }, []);
+  if (!updatesSupported) return null;
+  return (
+    <div style={{ marginBottom: '1.4rem' }}>
+      <p class="muted" style={{ marginBottom: '0.7rem' }}>This version: {v ? `${v.versionName} (build ${v.versionCode})` : '…'}{updateAvailable.value ? ` · New: build ${updateAvailable.value.versionCode}` : ''}</p>
+      <div class="choice">
+        {updateAvailable.value
+          ? <button class="btn primary" onClick={() => installUpdate()}><Icon name="refresh" />Update now</button>
+          : <button class="btn" onClick={async () => { setMsg('Checking…'); setMsg((await checkForUpdate(true, true)) ? '' : 'You have the latest version.'); }}><Icon name="refresh" />Check for updates</button>}
+      </div>
+      {(updateStatus.value || msg) && <p class="hint" style={{ marginTop: '0.6rem' }}>{updateStatus.value || msg}</p>}
+    </div>
+  );
+}
+
 function About() {
   return (
     <>
       <h2>About {APP_NAME}</h2>
+      <AppUpdate />
       <p class="muted" style={{ maxWidth: '40rem', marginBottom: '1rem' }}>Version 2.0. The app plays streams from your own provider and comes with no channels or content of its own. Use it only with streams you have the right to watch.</p>
       <h3>Remote control</h3>
       <div class="stack muted" style={{ lineHeight: 1.7 }}>
