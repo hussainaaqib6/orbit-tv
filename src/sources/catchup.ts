@@ -1,6 +1,6 @@
 // Catch-up (archive) URLs for Xtream servers and the M3U `catchup` attribute styles.
 import type { Channel, Programme, Source } from './types';
-import { xtBase } from './xtream';
+import { xtBase, loadXtreamArchive } from './xtream';
 import { pad2 } from '../core/format';
 
 export const canCatchup = (c: Channel | undefined, p: Programme | null | undefined, now = Date.now()) =>
@@ -62,4 +62,26 @@ export function catchupUrl(c: Channel, p: Programme, src: Source | undefined, ex
     default:
       return null;
   }
+}
+
+/* ------------------------------ programmes to catch up on ------------------------------ */
+
+const cache = new Map<string, { at: number; list: Programme[] }>();
+
+/**
+ * Past programmes for a channel that can still be watched, oldest first. Xtream servers are asked
+ * for their recordings list; otherwise (or if that fails) the TV guide is used.
+ */
+export async function catchupProgrammes(c: Channel, src: Source | undefined, guide: () => Programme[], now = Date.now()): Promise<Programme[]> {
+  let list: Programme[] = [];
+  if (src?.type === 'xtream' && c.xtId != null) {
+    const hit = cache.get(c.key);
+    if (hit && now - hit.at < 10 * 60e3) list = hit.list;
+    else {
+      try { list = await loadXtreamArchive(src, c.xtId); } catch { list = []; }
+      if (list.length) cache.set(c.key, { at: now, list });
+    }
+  }
+  if (!list.length) list = guide();
+  return list.filter(p => canCatchup(c, p, now));
 }

@@ -3,7 +3,7 @@ import { request } from '../core/http';
 import { num } from '../core/format';
 import { cleanTitle } from '../core/names';
 import { setPart } from './loadState';
-import type { Catalog, Episode, Movie, Series, Source } from './types';
+import type { Catalog, Episode, Movie, Programme, Series, Source } from './types';
 
 export function xtBase(server: string): string {
   let s = server.trim().replace(/\/+$/, '');
@@ -117,4 +117,29 @@ export async function loadXtreamMovieInfo(src: Source, m: Movie): Promise<{ plot
   const r = await api<{ info?: { plot?: string; description?: string; backdrop_path?: string[]; genre?: string; cast?: string; duration_secs?: number } }>(src, 'get_vod_info', `&vod_id=${m.xtId}`);
   const i = r?.info ?? {};
   return { plot: i.plot || i.description, backdrop: i.backdrop_path?.[0], genre: i.genre, cast: i.cast, durationSec: i.duration_secs };
+}
+
+interface XtListing { title?: string; description?: string; start_timestamp?: number | string; stop_timestamp?: number | string; has_archive?: number | string }
+
+/** Base64 text from the server (UTF-8), or the text itself when it isn't base64. */
+export function b64Text(s: string | undefined): string {
+  if (!s) return '';
+  if (!/^[A-Za-z0-9+/=\s]+$/.test(s) || s.length % 4 === 1) return s;
+  try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0))).trim(); } catch { return s; }
+}
+
+/**
+ * The recorded programmes the server keeps for one channel (get_simple_data_table). This covers the
+ * whole catch-up window, which the TV guide file usually doesn't.
+ */
+export async function loadXtreamArchive(src: Source, streamId: number): Promise<Programme[]> {
+  const r = await api<{ epg_listings?: XtListing[] }>(src, 'get_simple_data_table', `&stream_id=${streamId}`);
+  const out: Programme[] = [];
+  for (const l of r?.epg_listings ?? []) {
+    const start = +(l.start_timestamp ?? 0) * 1000, stop = +(l.stop_timestamp ?? 0) * 1000;
+    if (!start || stop <= start) continue;
+    if (l.has_archive != null && +l.has_archive === 0) continue;
+    out.push({ start, stop, title: b64Text(l.title) || 'Programme', desc: b64Text(l.description) });
+  }
+  return out.sort((a, b) => a.start - b.start);
 }

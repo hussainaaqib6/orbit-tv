@@ -26,6 +26,7 @@ import { Favourites } from '../screens/Favourites';
 import { Settings } from '../screens/Settings';
 import { Welcome } from '../screens/Welcome';
 import { Startup } from '../screens/Startup';
+import { CatchUp } from '../screens/CatchUp';
 import { Sports } from '../screens/Sports';
 import { booting } from '../sources/loadState';
 
@@ -40,6 +41,7 @@ function render(r: Route) {
     case 'home': return <Home />;
     case 'live': return <Live key="live" initialGroup={r.group} />;
     case 'sports': return <Sports />;
+    case 'catchup': return <CatchUp />;
     case 'guide': return <Guide />;
     case 'movies': return <Vod key="movies" kind="movies" />;
     case 'series': return <Vod key="series" kind="series" />;
