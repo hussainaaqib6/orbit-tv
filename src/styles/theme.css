@@ -887,17 +887,17 @@ body.video-preview .pv-info { margin: -1.2rem -1.2rem 0 0; padding: 1.2rem 1.2re
 .mv-grid.l3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
 .mv-grid.l3 > .mv-tile:first-child { grid-row: span 2; }
 .mv-grid.l4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.mv-tile { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0.22rem; border-radius: 0.35rem; background: var(--bg-2); text-align: left; }
+.mv-tile { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0.22rem; border-radius: 0.35rem; background: var(--bg-2); text-align: left; }
 .mv-tile:focus { background: var(--blue); box-shadow: none; }
-.mv-video { position: relative; flex: 1; min-height: 0; background: #0b0b0c; overflow: hidden; border-radius: 0.2rem; }
-.mv-grid.l2 .mv-video { flex: none; aspect-ratio: 16 / 9; }
+.mv-video { position: relative; display: block; width: 100%; flex: 1 1 0; min-height: 0; background: #0b0b0c; overflow: hidden; border-radius: 0.2rem; }
+.mv-grid.l2 .mv-video { flex: none; height: 0; padding-bottom: 56.25%; }
 .mv-el { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 .mv-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; color: var(--faint); font-weight: 650; }
 .mv-empty svg { width: 2.4rem; height: 2.4rem; }
 .mv-tile:focus .mv-empty { color: #fff; }
 .mv-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 1rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
 .mv-msg b { color: #fff; font-size: 1rem; }
-.mv-label { display: flex; align-items: center; gap: 0.6rem; height: 2.5rem; flex: none; padding: 0 0.5rem; }
+.mv-label { display: flex; align-items: center; gap: 0.6rem; width: 100%; height: 2.5rem; flex: none; padding: 0 0.5rem; }
 .mv-name { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1; }
 .mv-name b { flex: none; max-width: 55%; font-size: 0.95rem; }
 .mv-name .muted { font-size: 0.82rem; min-width: 0; }

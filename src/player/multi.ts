@@ -29,6 +29,7 @@ class NativeMulti implements MultiBackend {
   constructor(private on: (slot: number, s: MultiState, msg?: string) => void) {}
   capacity() { return OrbitPlayer.multiInfo().then(r => r.capacity || 2).catch(() => 2); }
   load(slot: number, url: string, box: HTMLElement) {
+    if (!box.getBoundingClientRect().width) console.warn('[orbit] multi box has no width', slot);
     OrbitPlayer.multiLoad({ slot, url, headers: { 'User-Agent': PLAYER_UA }, rect: nativeRect(box) }).catch(() => this.on(slot, 'error', 'The stream could not be played.'));
   }
   layout(slot: number, box: HTMLElement) { OrbitPlayer.multiRect({ slot, rect: nativeRect(box) }).catch(() => {}); }

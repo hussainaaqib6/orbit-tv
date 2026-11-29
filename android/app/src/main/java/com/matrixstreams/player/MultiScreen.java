@@ -329,7 +329,7 @@ class MultiScreen {
     private void layout(int i) {
         Slot s = slots[i];
         if (s == null) return;
-        if (s.rect == null || s.rect[2] <= 0 || s.rect[3] <= 0) { s.box.setVisibility(View.GONE); return; }
+        if (s.rect == null || s.rect[2] <= 0 || s.rect[3] <= 0) { Log.w(TAG, "slot " + i + " has no box"); s.box.setVisibility(View.GONE); return; }
         int[] wvLoc = new int[2], rLoc = new int[2];
         plugin.getBridge().getWebView().getLocationInWindow(wvLoc);
         root.getLocationInWindow(rLoc);
@@ -345,6 +345,7 @@ class MultiScreen {
         if (ba > va) { sw = fw; sh = Math.round(fw / va); } else { sh = fh; sw = Math.round(fh * va); }
         s.texture.setLayoutParams(new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
         s.box.setVisibility(View.VISIBLE);
+        Log.d(TAG, "slot " + i + " box " + lp.leftMargin + "," + lp.topMargin + " " + fw + "x" + fh);
     }
 
     private void emit(int i, String state, String message) {
