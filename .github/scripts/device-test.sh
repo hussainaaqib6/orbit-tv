@@ -93,8 +93,8 @@ shot 21-tv-guide 6
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 shot 22-tv-guide-scrolled 3
 mem guide
-# Multi-Screen: Back Home, Left to Live TV, Down to the footer, Right three times.
-key BACK BACK DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_DOWN DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
+# Multi-Screen: Back Home (from the guide), Left to Live TV, Down to the footer, Right three times.
+key BACK DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_DOWN DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
 shot 30-multi-tile 1
 key DPAD_CENTER
 shot 31-multi-open 3
