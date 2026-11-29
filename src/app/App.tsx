@@ -7,6 +7,7 @@ import { lastChannel } from '../player/controller';
 import { runShortcut, DEFAULT_MAP } from './shortcuts';
 import { applyTheme } from '../core/theme';
 import { focusScreen } from './Rail';
+import { checkForUpdate } from '../core/updates';
 import { Sheets, Dialog, Toasts, confirmDialog } from '../ui/overlays';
 import { PinPad } from '../ui/pin';
 import { PlayerOverlay } from '../player/PlayerOverlay';
@@ -90,6 +91,13 @@ export function App() {
   const noSources = !sources.value.length;
   // The viewer's theme (Settings → Colours & theme).
   useEffect(() => { applyTheme(settings.value.theme); }, [settings.value.theme]);
+
+  // New version? Checked a little after start (so it never slows loading), then every few hours.
+  useEffect(() => {
+    const first = setTimeout(() => checkForUpdate(), 20000);
+    const again = setInterval(() => checkForUpdate(), 6 * 3600 * 1000);
+    return () => { clearTimeout(first); clearInterval(again); };
+  }, []);
 
   // Put focus into each new screen (unless the player is full screen), and after the first load.
   // Coming back (Back): onto the element it was opened from.

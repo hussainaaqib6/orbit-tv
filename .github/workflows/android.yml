@@ -45,12 +45,38 @@ jobs:
           npm run build
       - name: Copy web app into the Android project
         run: npx cap sync android
+      # The private signing key lives only in the repository's secrets (Settings → Secrets and variables
+      # → Actions): ORBIT_KEYSTORE_B64 (the key file, base64) and ORBIT_KEYSTORE_PASSWORD. Builds never
+      # fall back to any other key, so nobody else can sign an app that installs over Matrix 8K Player.
+      - name: Private signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ORBIT_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ORBIT_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The private signing key is missing. Add the ORBIT_KEYSTORE_B64 and ORBIT_KEYSTORE_PASSWORD repository secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/matrix-release.jks"
+          echo "ORBIT_KEYSTORE=$RUNNER_TEMP/matrix-release.jks" >> "$GITHUB_ENV"
       - name: Build APK
         working-directory: android
+        env:
+          ORBIT_KEYSTORE_PASSWORD: ${{ secrets.ORBIT_KEYSTORE_PASSWORD }}
+          ORBIT_KEY_ALIAS: matrix
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../OrbitTV.apk
+      - name: Check the APK is signed with the Matrix 8K Player key
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs OrbitTV.apk | tee signer.txt
+          grep -qi "SHA-256 digest: 0eaa42f4ac87c01237dc88bd178f7fa77b62a5c141acddacfc34cb3aa9aa6a8a" signer.txt || { echo "::error::APK is not signed with the Matrix 8K Player key"; exit 1; }
+      - name: Version file for in-app updates
+        run: |
+          printf '{"versionCode": %s, "versionName": "2.0"}\n' "$GITHUB_RUN_NUMBER" > version.json
+          cat version.json
       - uses: actions/upload-artifact@v4
         with:
           name: OrbitTV-android
@@ -63,7 +89,9 @@ jobs:
           name: Orbit TV (latest build)
           prerelease: true
           make_latest: false
-          files: OrbitTV.apk
+          files: |
+            OrbitTV.apk
+            version.json
           body: |
             Install on Android: open this page on your phone and tap OrbitTV.apk.
             Install on Fire TV: use the Downloader app with the link to OrbitTV.apk on this page.

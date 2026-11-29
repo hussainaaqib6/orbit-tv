@@ -16,19 +16,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release builds are signed with the private Matrix 8K Player key. It is never in this repository:
+    // the build server writes it from the repository's secrets and passes its path and password in
+    // these variables. Without them (a local build) the release APK is left unsigned.
+    def releaseKey = System.getenv('ORBIT_KEYSTORE')
     signingConfigs {
-        // Key used for sideloaded installs (Fire TV, Android). Builds signed with the same key can
-        // update each other without uninstalling. Replace it with your own before publishing to a store.
-        sideload {
-            storeFile file(System.getenv('ORBIT_KEYSTORE') ?: 'orbit-sideload.jks')
-            storePassword System.getenv('ORBIT_KEYSTORE_PASSWORD') ?: 'orbittv-sideload'
-            keyAlias System.getenv('ORBIT_KEY_ALIAS') ?: 'orbit'
-            keyPassword System.getenv('ORBIT_KEY_PASSWORD') ?: 'orbittv-sideload'
+        if (releaseKey) {
+            release {
+                storeFile file(releaseKey)
+                storePassword System.getenv('ORBIT_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ORBIT_KEY_ALIAS') ?: 'matrix'
+                keyPassword System.getenv('ORBIT_KEY_PASSWORD') ?: System.getenv('ORBIT_KEYSTORE_PASSWORD')
+            }
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.sideload
+            if (releaseKey) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
