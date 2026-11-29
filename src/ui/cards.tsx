@@ -6,7 +6,8 @@ import { Img } from './Img';
 import { Icon } from './icons';
 import { openSheet, replaceSheet, closeAllSheets, SheetItem, toast } from './overlays';
 import { onAction } from '../nav/keys';
-import { push } from '../nav/router';
+import { push, goRoot } from '../nav/router';
+import { addToMulti } from '../screens/Multi';
 import { isFavourite, toggleFavourite, resume, nowNextFor, programmesFor, settings, updateSettings, guide, catalog, reloadGuide } from '../sources/library';
 import { programmesById } from '../sources/guideStore';
 import { isHidden } from '../sources/restrictions';
@@ -106,6 +107,7 @@ export function openItemMenu(it: Item) {
         )}
         <SheetItem icon={<Icon name="heart" />} label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => toast(toggleFavourite(it.key) ? 'Added to favourites' : 'Removed from favourites')} />
         {it.kind === 'live' && it.catchup && <SheetItem icon={<Icon name="history" />} label="Catch up" sub={`Last ${it.catchup.days} days`} onClick={() => replaceSheet(`Catch up · ${it.name}`, () => <CatchupList channel={it} />)} />}
+        {it.kind === 'live' && <SheetItem icon={<Icon name="multi" />} label="Add to Multi-Screen" sub="Watch it alongside other channels" onClick={() => { closeAllSheets(); addToMulti(it); goRoot({ name: 'multi' }); }} />}
         {it.kind === 'live' && <SheetItem icon={<Icon name="guide" />} label="Choose guide channel" sub={programmesFor(it).length ? 'Guide matched' : 'No guide yet'} onClick={() => replaceSheet(`Guide for ${it.name}`, () => <GuideMatch channel={it} />)} />}
       </>
     );

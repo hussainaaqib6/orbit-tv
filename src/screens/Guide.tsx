@@ -213,7 +213,7 @@ export function Guide() {
     <>
       {favs.length > 0 && <SheetItem label="Favourites" checked={group === FAV} autofocus={group === FAV} onClick={() => { setGroup(FAV); closeAllSheets(); }} />}
       <SheetItem label="All channels" value={String(all.length)} checked={group === ALL} autofocus={group === ALL} onClick={() => { setGroup(ALL); closeAllSheets(); }} />
-      {groupsOf(all).map(g => <SheetItem key={g.name} label={g.name} value={String(g.count)} checked={group === g.name} autofocus={group === g.name} onClick={() => { setGroup(g.name); closeAllSheets(); }} />)}
+      {groupsOf(all, 'live').map(g => <SheetItem key={g.name} label={g.name} value={String(g.count)} checked={group === g.name} autofocus={group === g.name} onClick={() => { setGroup(g.name); closeAllSheets(); }} />)}
     </>
   ));
 

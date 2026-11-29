@@ -19,6 +19,11 @@ export interface OrbitPlayerPlugin {
   setRect(o: { rect: NativeRect | null }): Promise<void>;
   /** Draw the preview above the app (Android). */
   setOnTop(o: { onTop: boolean }): Promise<void>;
+  multiLoad(o: { slot: number; url: string; headers?: Record<string, string>; rect: NativeRect }): Promise<void>;
+  multiRect(o: { slot: number; rect: NativeRect }): Promise<void>;
+  multiAudio(o: { slot: number }): Promise<void>;
+  multiStop(o: { slot?: number }): Promise<void>;
+  multiVisible(o: { visible: boolean }): Promise<void>;
   diagnostics(): Promise<Record<string, string>>;
   setAspect(o: { mode: string; zoom: number }): Promise<void>;
   setSpeed(o: { speed: number }): Promise<void>;
@@ -48,6 +53,7 @@ export interface OrbitPlayerPlugin {
   addListener(ev: 'tracks', fn: (e: { tracks: NativeTrack[] }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'cues', fn: (e: { text: string }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'error', fn: (e: { message: string; code: string; http?: number }) => void): Promise<PluginListenerHandle>;
+  addListener(ev: 'multiState', fn: (e: { slot: number; state: string; message?: string }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'videoSize', fn: (e: { width: number; height: number }) => void): Promise<PluginListenerHandle>;
 }
 
