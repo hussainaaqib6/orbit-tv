@@ -7,10 +7,19 @@
 // what arrives, adds the login, loads it, and answers on a second mailbox whether it worked, so the
 // admin page can say "Loaded on the TV" or what went wrong.
 //
-// Only someone with the TV code can read or send these messages: the relay only ever sees scrambled
-// text. ntfy.sh keeps messages for 12 hours, so the TV picks a login up the next time the app is open
-// within that time.
+// Only someone with the TV code can read these messages: the relay only ever sees scrambled text. And
+// the TV only acts on logins signed with the provider's admin password (the app holds only the
+// matching public key), so even someone with the page and a TV code can't send anything.
+// ntfy.sh keeps messages for 12 hours, so the TV picks a login up the next time the app is open within
+// that time.
+//
+// The TV also reports in (at start, every 3 hours and after a change) on the provider's own mailbox:
+// its code, its login, when the account ends and the app version, scrambled so that only the admin
+// page unlocked with the admin password can read it. That's the admin page's Active TVs list.
 import { signal } from '@preact/signals';
+import nacl from 'tweetnacl';
+import { OrbitPlayer } from '../core/native';
+import { PLATFORM } from '../core/platform';
 import { store } from '../core/storage';
 import { request } from '../core/http';
 import { addSource, updateSource, removeSource, reload, sources } from '../sources/library';
@@ -19,6 +28,9 @@ import { sourceFromPhone } from '../screens/PairingPanel';
 import { toast } from '../ui/overlays';
 
 const RELAY: string = import.meta.env.VITE_RELAY || 'https://ntfy.sh/';
+/** The admin password's public keys (made from the password; the password itself is not in the app). */
+const ADMIN_SIGN = 'UKvLu75lWj888pPDdHT81NVGZgvJZgKJaw4slJYeYjo=';
+const ADMIN_BOX = 'Kv24F7VbooMFF76vslJ8coB+I8JB/NYvHP81HIjY2Fs=';
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // no 0/O, 1/I/L
 
 function newCode(): string {
@@ -59,7 +71,25 @@ export async function open<T>(code: string, text: string): Promise<T | null> {
   } catch { return null; }
 }
 
-interface Login { type?: string; name?: string; server?: string; user?: string; pass?: string; url?: string; portal?: string; mac?: string; epgUrl?: string; replace?: boolean; id?: string }
+/** The provider's mailbox for TVs reporting in. */
+export async function adminMailbox(): Promise<string> {
+  return `m8k-a-${hex(await crypto.subtle.digest('SHA-256', enc.encode(`matrix8k:admin:${ADMIN_BOX}`))).slice(0, 28)}`;
+}
+
+/** A signed order from the admin page: the order as JSON text and its signature. */
+interface Signed { p: string; s: string }
+function verified(code: string, m: Signed | null): Login | null {
+  if (!m || typeof m.p !== 'string' || typeof m.s !== 'string') return null;
+  try {
+    if (!nacl.sign.detached.verify(enc.encode(m.p), unb64(m.s), unb64(ADMIN_SIGN))) return null;
+    const l = JSON.parse(m.p) as Login;
+    // Meant for this TV, and sent in the last day (the relay keeps messages 12 hours).
+    if (l.code !== code || !l.at || Math.abs(Date.now() - l.at) > 24 * 3600e3) return null;
+    return l;
+  } catch { return null; }
+}
+
+interface Login { cmd?: 'login' | 'remove'; code?: string; at?: number; type?: string; name?: string; server?: string; user?: string; pass?: string; url?: string; portal?: string; mac?: string; epgUrl?: string; replace?: boolean; id?: string }
 
 let busy = false;
 /** Looks in this TV's mailbox for a login from the provider and sets it up. */
@@ -77,9 +107,10 @@ export async function checkRemoteSetup(): Promise<void> {
       try { m = JSON.parse(line); } catch { continue; }
       if (m.event !== 'message' || !m.id || !m.message) continue;
       store.set('remoteSince', m.id);
-      const login = await open<Login>(code, m.message);
-      if (!login) continue;
-      await apply(login, replies, code);
+      const login = verified(code, await open<Signed>(code, m.message));
+      if (!login) { console.info('[orbit] remote set-up: ignored a message that is not signed by the provider'); continue; }
+      if (login.cmd === 'remove') await signOut(login, replies, code);
+      else await apply(login, replies, code);
     }
   } catch (e) {
     console.info('[orbit] remote set-up check failed', e instanceof Error ? e.message : e);
@@ -112,6 +143,52 @@ async function apply(login: Login, replies: string, code: string) {
     id: login.id, ok: !s?.error, error: s?.error, name: s?.name,
     expires: s?.expires || 0, counts: s?.counts, at: Date.now(),
   });
+  reportIn('login from provider');
+}
+
+/* ------------------------------ reporting in ------------------------------ */
+
+const model = () => {
+  const m = /Android [\d.]+; ([^;)]+)/.exec(navigator.userAgent);
+  return (m?.[1] ?? PLATFORM).replace(/ Build\/.*$/, '').trim();
+};
+
+let lastReport = '';
+/**
+ * Tells the admin page this TV is in use, with its login (scrambled so only the admin page can read
+ * it). Skipped when nothing has changed since the last report less than an hour ago.
+ */
+export async function reportIn(why = 'check-in'): Promise<void> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return;
+  try {
+    const app = PLATFORM === 'android' ? await OrbitPlayer.appInfo().catch(() => null) : null;
+    const list = sources.value.map(s => ({
+      name: s.name, type: s.type, server: s.server, user: s.user, pass: s.pass, url: s.url, portal: s.portal, mac: s.mac, epgUrl: s.epgUrl,
+      enabled: s.enabled, expires: s.expires || 0, error: s.error || '', counts: s.counts,
+    }));
+    const body = { code: tvCode.value, sources: list, app: app ? `${app.versionName} (${app.versionCode})` : '', device: model(), why };
+    const key = JSON.stringify(body);
+    if (key === lastReport && Date.now() - store.get<number>('reportedAt', 0) < 3600e3) return;
+    // Sealed box: a one-off key pair, so only the admin key can open it.
+    const eph = nacl.box.keyPair();
+    const nonce = nacl.randomBytes(24);
+    const ct = nacl.box(enc.encode(JSON.stringify({ ...body, at: Date.now() })), nonce, unb64(ADMIN_BOX), eph.secretKey);
+    const out = new Uint8Array(32 + 24 + ct.length);
+    out.set(eph.publicKey); out.set(nonce, 32); out.set(ct, 56);
+    await request(`${RELAY}${await adminMailbox()}`, { method: 'POST', body: 'm8kR1:' + b64(out), timeoutMs: 15000 }, 'text');
+    lastReport = key;
+    store.set('reportedAt', Date.now());
+  } catch (e) {
+    console.info('[orbit] report-in failed', e instanceof Error ? e.message : e);
+  }
+}
+
+/** The provider signed this TV out: remove its logins (the sign-in screen shows again). */
+async function signOut(login: Login, replies: string, code: string) {
+  for (const s of [...sources.value]) await removeSource(s.id).catch(() => {});
+  toast('Your provider signed this TV out');
+  await reply(replies, code, { id: login.id, ok: true, removed: true, at: Date.now() });
+  reportIn('signed out');
 }
 
 async function reply(replies: string, code: string, data: unknown) {

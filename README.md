@@ -152,3 +152,8 @@ Every TV shows a **TV code** on the sign-in screen and in Settings → Account. 
 sends a customer's login to that TV: it is encrypted with a key made from the code and passed through
 the free ntfy.sh relay (kept there for at most 12 hours). The TV loads it, then answers whether the
 login worked, which the admin page shows. See `src/services/remoteSetup.ts`.
+
+The admin page is locked with the admin password. TVs only act on logins signed with it (the app
+holds only the password's public keys, ADMIN_SIGN and ADMIN_BOX), and they report in, scrambled so
+only the unlocked admin page can read it, for its TVs list. Changing the admin password means new
+public keys in both `src/services/remoteSetup.ts` and `admin/index.html`, and a new app version.

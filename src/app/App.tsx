@@ -8,7 +8,7 @@ import { runShortcut, DEFAULT_MAP } from './shortcuts';
 import { applyTheme } from '../core/theme';
 import { focusScreen } from './Rail';
 import { checkForUpdate } from '../core/updates';
-import { checkRemoteSetup, fastCheck } from '../services/remoteSetup';
+import { checkRemoteSetup, fastCheck, reportIn } from '../services/remoteSetup';
 import { Sheets, Dialog, Toasts, confirmDialog } from '../ui/overlays';
 import { PinPad } from '../ui/pin';
 import { PlayerOverlay } from '../player/PlayerOverlay';
@@ -115,6 +115,18 @@ export function App() {
     const again = setInterval(() => checkRemoteSetup(), fast ? 6000 : 5 * 60 * 1000);
     return () => { clearTimeout(first); clearInterval(again); };
   }, [fast]);
+
+  // Report in to the provider's admin page: soon after start, every 3 hours, and when the logins
+  // change or finish loading (a little after, so a burst of changes sends one report).
+  useEffect(() => {
+    const every = setInterval(() => reportIn('check-in'), 3 * 3600e3);
+    return () => clearInterval(every);
+  }, []);
+  const sourcesKey = sources.value.map(s => `${s.id}:${s.loadedAt ?? 0}:${s.error ?? ''}:${s.enabled}`).join('|');
+  useEffect(() => {
+    const t = setTimeout(() => reportIn(sourcesKey ? 'loaded' : 'no login'), 20000);
+    return () => clearTimeout(t);
+  }, [sourcesKey]);
 
   // Put focus into each new screen (unless the player is full screen), and after the first load.
   // Coming back (Back): onto the element it was opened from.
