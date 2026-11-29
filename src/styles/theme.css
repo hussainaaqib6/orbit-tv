@@ -824,3 +824,36 @@ body.video-preview .pv-info { margin: -1.2rem -1.2rem 0 0; padding: 1.2rem 1.2re
 .os-search { display: flex; gap: 0.5rem; align-items: center; padding: 0 0.9rem 0.4rem; }
 .os-search .sec-search { flex: 1; width: auto; min-width: 0; }
 .os-search .btn { flex: none; height: 2.6rem; }
+
+/* ------------------------------ Catch Up ------------------------------ */
+.cu-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 17rem minmax(0, 0.85fr) minmax(0, 1.15fr); }
+.cu-body > .cats { background: var(--bg-2); border-right: 1px solid var(--line); padding-top: 0.6rem; }
+.cu-col { display: flex; flex-direction: column; min-height: 0; padding-top: 0.6rem; background: var(--bg); }
+.cu-channels { border-right: 1px solid var(--line); }
+.cu-col .lb-title { padding: 0.5rem 1.2rem 0.5rem; }
+.cu-col .vlist { flex: 1; min-height: 0; padding: 0 0.6rem; }
+.chrow.cu-ch { gap: 0.8rem; }
+.cu-logo { position: relative; flex: none; width: 3.4rem; height: 2.4rem; border-radius: 0.25rem; background: #1c2126; overflow: hidden; }
+.cu-logo img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; }
+.cu-logo .initials { position: absolute; inset: 0; font-size: 0.9rem; }
+.cu-days { display: flex; gap: 0.45rem; padding: 0 1.2rem 0.7rem; overflow-x: auto; flex: none; scrollbar-width: none; }
+.cu-days::-webkit-scrollbar { display: none; }
+.cu-days .chip { flex: none; }
+.cu-prog { display: flex; align-items: center; gap: 1rem; width: 100%; height: 100%; padding: 0 1rem; border-radius: var(--r-m); text-align: left; border-bottom: 1px solid var(--line); }
+.cu-time { display: flex; flex-direction: column; width: 5.8rem; white-space: nowrap; flex: none; font-weight: 700; font-size: 1rem; }
+.cu-time small { color: var(--faint); font-size: 0.78rem; font-weight: 600; }
+.cu-what { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 0.15rem; }
+.cu-what b { font-size: 1rem; font-weight: 700; }
+.cu-what > span { color: var(--faint); font-size: 0.84rem; }
+.cu-prog > svg { width: 1.3rem; height: 1.3rem; flex: none; color: var(--faint); opacity: 0; }
+.cu-prog.now .cu-time small { color: var(--blue); }
+.cu-prog:focus { background: var(--blue); color: var(--on-accent); border-color: transparent; }
+.cu-prog:focus .cu-time small, .cu-prog:focus .cu-what > span, .cu-prog:focus > svg { color: var(--on-accent); opacity: 1; }
+.cu-hint { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; color: var(--faint); text-align: center; padding: 2rem; }
+.cu-hint svg { width: 3rem; height: 3rem; }
+.cu-none { padding: 0.5rem 1.2rem; }
+.live-browse > .empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; text-align: center; max-width: 30rem; }
+.live-browse > .empty svg { width: 3rem; height: 3rem; color: var(--faint); }
+@media (max-height: 500px) {
+  .cu-body { grid-template-columns: 12rem minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}

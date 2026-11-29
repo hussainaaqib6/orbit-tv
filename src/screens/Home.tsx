@@ -102,7 +102,7 @@ export function Home() {
       <footer class="gx-foot" data-nav-group>
         <div class="gx-foot-side">
           <Tile icon="account" label="Account" onClick={go({ name: 'settings', section: 'playlists' })} />
-          <Tile icon="history" label="Catch Up" onClick={go({ name: 'guide' })} />
+          <Tile icon="history" label="Catch Up" onClick={go({ name: 'catchup' })} />
           <Tile icon="sports" label="Sports" onClick={go({ name: 'sports' })} />
         </div>
         <div class="gx-expire tnum">
