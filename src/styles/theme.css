@@ -915,3 +915,14 @@ body.video-preview .pv-info { margin: -1.2rem -1.2rem 0 0; padding: 1.2rem 1.2re
   .mv-label { height: 2rem; }
   .mv-hint { display: none; }
 }
+
+/* Remote set-up: this TV's code */
+.tvcode { display: flex; align-items: center; gap: 1rem; max-width: 46rem; margin: 0 0 1.2rem; padding: 0.9rem 1.1rem; border-radius: var(--r-m); background: var(--bg-3); border: 1px solid var(--line); }
+.tvcode > svg { width: 1.8rem; height: 1.8rem; color: var(--blue); flex: none; }
+.tvcode > div { flex: none; }
+.tvcode-label { color: var(--muted); font-size: 0.8rem; font-weight: 650; }
+.tvcode-value { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.08em; color: #fff; white-space: nowrap; }
+.tvcode-how { flex: 1; color: var(--muted); font-size: 0.88rem; line-height: 1.35; margin: 0 0 0 0.6rem; }
+.tvcode.compact { margin: 1rem 0 0; padding: 0.7rem 1rem; max-width: none; }
+.tvcode.compact .tvcode-value { font-size: 1.3rem; }
+.tvcode.compact .tvcode-how { font-size: 0.8rem; }

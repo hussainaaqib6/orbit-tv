@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Matrix 8K Admin</title>
+<style>
+/* Matrix 8K Admin: send a customer's login to their TV.
+   Black and red like the app; one calm column on a phone, form and customer list side by side on a laptop. */
+:root { --bg:#0e0e0f; --panel:#18181a; --panel2:#222226; --line:#2e2e33; --ink:#f3f3f4; --muted:#a2a2aa; --faint:#6e6e76; --red:#d3122a; --red2:#ff3048; --ok:#2fbf71; --warn:#f0a53a; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 12px; padding: 16px max(4vw, 16px); background: #000; border-bottom: 3px solid var(--red); }
+.logo { font-weight: 900; font-style: italic; letter-spacing: 0.04em; font-size: 22px; }
+.logo b { background: var(--red); color: #fff; padding: 0 6px; border-radius: 3px; margin-left: 4px; font-size: 17px; }
+header span { color: var(--muted); font-size: 14px; margin-left: auto; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px max(4vw, 16px) 40px; max-width: 1180px; margin: 0 auto; }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+h1 { font-size: 26px; line-height: 1.15; margin: 0 0 6px; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+p.sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
+label { display: block; font-size: 14px; color: var(--muted); font-weight: 600; margin: 14px 0 6px; }
+input[type=text], input[type=password], input[type=url] { width: 100%; height: 46px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font-size: 16px; }
+input:focus, button:focus-visible { outline: 2px solid var(--red2); outline-offset: 1px; }
+#code { font-size: 22px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { flex: 1 1 auto; height: 42px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font-weight: 650; font-size: 15px; cursor: pointer; }
+.seg button.on { background: var(--red); border-color: var(--red); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 520px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+.check { display: flex; gap: 10px; align-items: center; margin-top: 16px; color: var(--ink); font-weight: 500; }
+.check input { width: 20px; height: 20px; accent-color: var(--red); }
+.btn { height: 48px; padding: 0 20px; border-radius: 8px; border: 0; background: var(--red); color: #fff; font-weight: 750; font-size: 16px; cursor: pointer; }
+.btn.ghost { background: var(--panel2); border: 1px solid var(--line); height: 38px; font-size: 14px; padding: 0 12px; font-weight: 650; color: var(--ink); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+.status { margin-top: 16px; padding: 12px 14px; border-radius: 8px; background: var(--panel2); border-left: 4px solid var(--faint); font-size: 15px; display: none; }
+.status.show { display: block; }
+.status.wait { border-color: var(--warn); } .status.ok { border-color: var(--ok); } .status.bad { border-color: var(--red2); }
+.status b { display: block; margin-bottom: 2px; }
+.err { color: var(--red2); font-size: 14px; margin-top: 6px; min-height: 0; }
+.list { display: grid; gap: 10px; }
+.cust { padding: 12px 14px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); }
+.cust .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.cust .name { font-weight: 750; }
+.cust .code { color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; font-size: 14px; }
+.cust .meta { color: var(--muted); font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+.cust .last { font-size: 13px; margin-top: 4px; }
+.cust .last.ok { color: var(--ok); } .cust .last.bad { color: var(--red2); }
+.cust .btns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.empty { color: var(--faint); font-size: 15px; }
+.note { color: var(--faint); font-size: 13px; margin-top: 14px; }
+.search { margin-bottom: 12px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<header><div class="logo">MATRIX<b>8K</b></div><span>Admin</span></header>
+<main>
+  <section>
+    <h1>Set up a customer's TV</h1>
+    <p class="sub">Ask the customer for the TV code on their sign-in screen (or Settings → Account), fill in their login and press Send. It loads on their TV by itself: in a few seconds while the code is on their screen, otherwise within 5 minutes while the app is open.</p>
+    <form id="f" autocomplete="off">
+      <label for="cname">Customer (for your list)</label>
+      <input type="text" id="cname" placeholder="e.g. Sam – living room">
+      <label for="code">TV code</label>
+      <input type="text" id="code" placeholder="XXXXX-XXXXX" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="13">
+      <div class="err" id="codeErr"></div>
+      <label>Login type</label>
+      <div class="seg" id="types">
+        <button type="button" data-t="xtream" class="on">Xtream codes</button>
+        <button type="button" data-t="m3u">M3U link</button>
+        <button type="button" data-t="stalker">MAC portal</button>
+      </div>
+      <div id="x">
+        <label for="server">Server address</label>
+        <input type="url" id="server" placeholder="http://example.com:8080" spellcheck="false" autocapitalize="off">
+        <div class="row2">
+          <div><label for="user">Username</label><input type="text" id="user" spellcheck="false" autocapitalize="off"></div>
+          <div><label for="pass">Password</label><input type="text" id="pass" spellcheck="false" autocapitalize="off"></div>
+        </div>
+        <label for="epg">Extra guide link (optional)</label>
+        <input type="url" id="epg" placeholder="http://…/xmltv.php" spellcheck="false" autocapitalize="off">
+      </div>
+      <div id="m" class="hidden">
+        <label for="url">Playlist link</label>
+        <input type="url" id="url" placeholder="http://…/get.php?username=…" spellcheck="false" autocapitalize="off">
+      </div>
+      <div id="s" class="hidden">
+        <label for="portal">Portal address</label>
+        <input type="url" id="portal" placeholder="http://portal.example.com/c/" spellcheck="false" autocapitalize="off">
+        <label for="mac">MAC address</label>
+        <input type="text" id="mac" placeholder="00:1A:79:12:34:56" spellcheck="false" autocapitalize="characters">
+      </div>
+      <label for="pname">Name shown on the TV (optional)</label>
+      <input type="text" id="pname" placeholder="Matrix">
+      <label class="check"><input type="checkbox" id="replace" checked> Replace any logins already on the TV</label>
+      <div class="err" id="formErr"></div>
+      <div class="actions">
+        <button class="btn" id="send" type="submit">Send to TV</button>
+        <button class="btn ghost" id="clear" type="button">Clear form</button>
+      </div>
+      <div class="status" id="status"></div>
+    </form>
+  </section>
+  <section>
+    <h2>Your customers</h2>
+    <input type="text" id="find" class="search" placeholder="Search customers" aria-label="Search customers">
+    <div class="list" id="list"></div>
+    <p class="note">Customers are saved only in this browser, on this device. The login travels to the TV scrambled with the TV code, through the free ntfy.sh relay, which keeps it for at most 12 hours; nobody without the code can read it.</p>
+    <div class="actions"><button class="btn ghost" id="exp" type="button">Copy backup</button><button class="btn ghost" id="imp" type="button">Restore backup</button></div>
+    <textarea id="backup" class="hidden" rows="5" style="width:100%;margin-top:10px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px"></textarea>
+  </section>
+</main>
+<script>
+{
+const RELAY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('relay') || 'https://ntfy.sh/';
+const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder();
+const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let type = 'xtream';
+
+// Same mailbox names and key as the app (src/services/remoteSetup.ts).
+async function mailboxes(code) {
+  const h = hex(await crypto.subtle.digest('SHA-256', enc.encode('matrix8k:topic:' + code)));
+  return { inbox: 'm8k-' + h.slice(0, 28), replies: 'm8k-' + h.slice(28, 56) };
+}
+async function keyFor(code) {
+  const raw = await crypto.subtle.digest('SHA-256', enc.encode('matrix8k:key:' + code));
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function seal(code, data) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(code), enc.encode(JSON.stringify(data))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return 'm8k1:' + btoa(String.fromCharCode(...out));
+}
+async function open(code, text) {
+  if (!text || !text.startsWith('m8k1:')) return null;
+  try {
+    const all = Uint8Array.from(atob(text.slice(5)), c => c.charCodeAt(0));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, await keyFor(code), all.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch { return null; }
+}
+const cleanCode = v => v.toUpperCase().replace(/[^0-9A-Z]/g, '');
+const codeOk = c => c.length === 10 && [...c].every(ch => ALPHABET.includes(ch));
+const showCode = c => c.length > 5 ? c.slice(0, 5) + '-' + c.slice(5) : c;
+
+// ---------- customers (this browser only) ----------
+const load = () => { try { return JSON.parse(localStorage.getItem('m8kCustomers') || '[]'); } catch { return []; } };
+const save = l => { try { localStorage.setItem('m8kCustomers', JSON.stringify(l)); } catch {} };
+let customers = load();
+
+function render() {
+  const q = $('find').value.trim().toLowerCase();
+  const l = customers.filter(c => !q || (c.cname + ' ' + c.code + ' ' + (c.user || '') + ' ' + (c.server || '')).toLowerCase().includes(q));
+  $('list').innerHTML = l.length ? l.map(c => `
+    <div class="cust" data-code="${esc(c.code)}">
+      <div class="top"><span class="name">${esc(c.cname || 'Customer')}</span><span class="code">${esc(showCode(c.code))}</span></div>
+      <div class="meta">${esc(c.type === 'm3u' ? 'M3U link' : c.type === 'stalker' ? 'MAC ' + (c.mac || '') : (c.user || '') + ' @ ' + (c.server || ''))}</div>
+      ${c.last ? `<div class="last ${c.last.ok ? 'ok' : 'bad'}">${esc(c.last.text)}</div>` : ''}
+      <div class="btns"><button class="btn ghost" data-a="fill">Edit</button><button class="btn ghost" data-a="send">Send again</button><button class="btn ghost" data-a="del">Remove</button></div>
+    </div>`).join('') : `<p class="empty">${customers.length ? 'No customers match.' : 'Customers you send to appear here.'}</p>`;
+}
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const code = b.closest('.cust').dataset.code;
+  const c = customers.find(x => x.code === code); if (!c) return;
+  if (b.dataset.a === 'del') {
+    if (b.dataset.sure) { customers = customers.filter(x => x.code !== code); save(customers); render(); }
+    else { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; }
+    return;
+  }
+  fill(c);
+  if (b.dataset.a === 'send') send();
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('find').addEventListener('input', render);
+
+function setType(t) {
+  type = t;
+  for (const b of $('types').children) b.classList.toggle('on', b.dataset.t === t);
+  $('x').classList.toggle('hidden', t !== 'xtream');
+  $('m').classList.toggle('hidden', t !== 'm3u');
+  $('s').classList.toggle('hidden', t !== 'stalker');
+}
+$('types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.t); });
+function fill(c) {
+  $('cname').value = c.cname || ''; $('code').value = showCode(c.code); setType(c.type || 'xtream');
+  for (const k of ['server', 'user', 'pass', 'epg', 'url', 'portal', 'mac', 'pname']) $(k).value = c[k] || '';
+  $('replace').checked = c.replace !== false;
+}
+$('clear').addEventListener('click', () => { fill({}); $('status').className = 'status'; $('formErr').textContent = ''; $('codeErr').textContent = ''; });
+$('code').addEventListener('input', () => {
+  const c = cleanCode($('code').value).slice(0, 10);
+  $('code').value = showCode(c);
+  $('codeErr').textContent = c.length === 10 && !codeOk(c) ? 'That code has a letter the TV never uses. Check it again.' : '';
+});
+
+function status(cls, title, text) {
+  const s = $('status'); s.className = 'status show ' + cls;
+  s.innerHTML = '<b>' + esc(title) + '</b>' + esc(text || '');
+}
+
+// ---------- send ----------
+let watching = 0;
+async function send() {
+  $('formErr').textContent = '';
+  const code = cleanCode($('code').value);
+  if (!codeOk(code)) { $('codeErr').textContent = 'Enter the 10-character TV code from the customer’s screen.'; $('code').focus(); return; }
+  const v = k => $(k).value.trim();
+  const login = { id: crypto.getRandomValues(new Uint32Array(2)).join('-'), type, name: v('pname'), replace: $('replace').checked };
+  if (type === 'xtream') {
+    Object.assign(login, { server: v('server'), user: v('user'), pass: $('pass').value, epgUrl: v('epg') });
+    if (!login.server || !login.user || !login.pass) { $('formErr').textContent = 'Fill in the server address, username and password.'; return; }
+  } else if (type === 'm3u') {
+    login.url = v('url');
+    if (!/^https?:\/\//i.test(login.url)) { $('formErr').textContent = 'The playlist link must start with http:// or https://'; return; }
+  } else {
+    Object.assign(login, { portal: v('portal'), mac: v('mac') });
+    if (!login.portal || !login.mac) { $('formErr').textContent = 'Fill in the portal address and MAC address.'; return; }
+  }
+  const rec = { cname: v('cname'), code, type, server: login.server, user: login.user, pass: login.pass, epg: login.epgUrl, url: login.url, portal: login.portal, mac: login.mac, pname: login.name, replace: login.replace };
+  const old = customers.find(c => c.code === code);
+  customers = [Object.assign(old || {}, rec), ...customers.filter(c => c.code !== code)];
+  save(customers); render();
+
+  $('send').disabled = true;
+  status('wait', 'Sending…');
+  try {
+    const { inbox, replies } = await mailboxes(code);
+    const sentAt = Math.floor(Date.now() / 1000) - 5;
+    const r = await fetch(RELAY + inbox, { method: 'POST', body: await seal(code, login) });
+    if (!r.ok) throw new Error('The relay answered ' + r.status);
+    status('wait', 'Sent. Waiting for the TV…', ' On the sign-in screen it loads in a few seconds; if the app is already set up and open, within 5 minutes; otherwise the next time the app is opened (within 12 hours).');
+    watch(code, replies, sentAt, login.id);
+  } catch (e) {
+    status('bad', 'Could not send', ' ' + (e && e.message ? e.message : 'Check your internet connection and try again.'));
+  } finally {
+    $('send').disabled = false;
+  }
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); send(); });
+
+// The TV answers on its reply mailbox: loaded (with what it found) or what went wrong.
+async function watch(code, replies, since, id) {
+  const me = ++watching;
+  const until = Date.now() + 12 * 60 * 1000;
+  while (me === watching && Date.now() < until) {
+    await new Promise(r => setTimeout(r, 4000));
+    try {
+      const text = await (await fetch(RELAY + replies + '/json?poll=1&since=' + since)).text();
+      for (const line of text.split('\n').filter(Boolean)) {
+        let m; try { m = JSON.parse(line); } catch { continue; }
+        if (m.event !== 'message') continue;
+        const a = await open(code, m.message);
+        if (!a || a.id !== id) continue;
+        const c = customers.find(x => x.code === code);
+        if (a.ok) {
+          const n = a.counts ? [a.counts.live && a.counts.live.toLocaleString() + ' channels', a.counts.movies && a.counts.movies.toLocaleString() + ' films', a.counts.series && a.counts.series.toLocaleString() + ' series'].filter(Boolean).join(', ') : '';
+          const exp = a.expires ? ' Account ends ' + new Date(a.expires).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + '.' : '';
+          status('ok', 'Loaded on the TV ✓', ' ' + (n ? n + '.' : '') + exp);
+          if (c) c.last = { ok: true, text: 'Loaded ' + new Date().toLocaleString() + (n ? ' · ' + n : '') };
+        } else {
+          status('bad', 'The TV got it, but the login didn’t work', ' ' + (a.error || 'Check the details and send again.'));
+          if (c) c.last = { ok: false, text: 'Failed ' + new Date().toLocaleString() + ': ' + (a.error || '') };
+        }
+        save(customers); render();
+        return;
+      }
+    } catch {}
+  }
+  if (me === watching) status('wait', 'Sent, no answer from the TV yet', ' The login is waiting for the TV. It loads when the customer opens the app (within 12 hours). If it doesn’t, check the TV code.');
+}
+
+$('exp').addEventListener('click', async () => {
+  const t = JSON.stringify(customers);
+  const box = $('backup'); box.classList.remove('hidden'); box.value = t;
+  try { await navigator.clipboard.writeText(t); $('exp').textContent = 'Copied'; } catch { box.select(); }
+});
+$('imp').addEventListener('click', () => {
+  const box = $('backup');
+  if (box.classList.contains('hidden') || !box.value.trim()) { box.classList.remove('hidden'); box.value = ''; box.placeholder = 'Paste a backup here, then press Restore backup again'; box.focus(); return; }
+  try { const l = JSON.parse(box.value); if (!Array.isArray(l)) throw 0; customers = l.concat(customers.filter(c => !l.some(x => x.code === c.code))); save(customers); render(); box.value = ''; box.classList.add('hidden'); }
+  catch { box.value = ''; box.placeholder = 'That isn’t a backup from this page.'; }
+});
+render();
+}
+</script>
+</body>
+</html>
