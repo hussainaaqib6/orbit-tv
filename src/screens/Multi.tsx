@@ -25,13 +25,17 @@ const chName = (c: Channel) => cleanChannelName(c.name).name;
 
 export function Multi() {
   const idx = itemIndex.value;
-  const layout = LAYOUTS.includes(settings.value.multiLayout as 2 | 3 | 4) ? settings.value.multiLayout : 4;
-  const [chans, setChans] = useState<(Channel | null)[]>(() =>
+  const [cap, setCap] = useState(2);
+  const want = LAYOUTS.includes(settings.value.multiLayout as 2 | 3 | 4) ? settings.value.multiLayout : 2;
+  const layout = Math.min(want, cap);
+  const [slots, setChans] = useState<(Channel | null)[]>(() =>
     Array.from({ length: SLOTS }, (_, i) => { const c = idx.get(settings.value.multiChannels[i] ?? ''); return c?.kind === 'live' ? c : null; }));
   const [status, setStatus] = useState<{ state: MultiState; msg?: string }[]>(() => Array.from({ length: SLOTS }, () => ({ state: 'idle' })));
   const [heard, setHeard] = useState(0);
   const [picker, setPicker] = useState<number | null>(null);
   const boxes = useRef<(HTMLDivElement | null)[]>([]);
+  const chans = useRef(slots);
+  chans.current = slots;
   const backend = useRef<MultiBackend | null>(null);
   const loaded = useRef<string[]>(['', '', '', '']);
   const screen = useRef<HTMLDivElement>(null);
@@ -44,27 +48,54 @@ export function Multi() {
     P.close();
     backend.current = createMulti((slot, state, msg) => setStatus(s => s.map((x, i) => (i === slot ? { state, msg } : x))));
   }
-  useEffect(() => () => { backend.current?.destroy(); backend.current = null; }, []);
+  useEffect(() => {
+    backend.current?.capacity().then(n => setCap(Math.max(2, Math.min(4, n))));
+    return () => { backend.current?.destroy(); backend.current = null; clearTimeout(queueTimer.current); };
+  }, []);
 
-  // Start, change or stop each box to match its channel.
+  // Start, change or stop each box to match its channel. Boxes start one after another (each once
+  // the one before is playing, or after a few seconds), so the device isn't opening every stream and
+  // decoder at the same moment.
+  const queue = useRef<number[]>([]);
+  const queueTimer = useRef(0);
+  const starting = useRef(-1);
+  const startNext = () => {
+    clearTimeout(queueTimer.current);
+    starting.current = -1;
+    const b = backend.current;
+    while (queue.current.length && b) {
+      const i = queue.current.shift()!;
+      const c = chans.current[i];
+      const box = boxes.current[i];
+      if (!c || !box || loaded.current[i] !== c.key) continue;
+      starting.current = i;
+      const p = channelPlayable(c);
+      (p.resolve ? p.resolve() : Promise.resolve(p.url))
+        .then(url => { if (loaded.current[i] === c.key) b.load(i, url, box); else startNext(); })
+        .catch(e => { setStatus(s => s.map((x, k) => (k === i ? { state: 'error', msg: friendlyError(e) } : x))); startNext(); });
+      queueTimer.current = window.setTimeout(startNext, 4000);
+      return;
+    }
+  };
+  useEffect(() => { if (starting.current >= 0 && status[starting.current].state !== 'loading') startNext(); }, [status]);
+
   useLayoutEffect(() => {
     const b = backend.current;
     if (!b) return;
     for (let i = 0; i < SLOTS; i++) {
-      const c = i < layout && !away ? chans[i] : null;
+      const c = i < layout && !away ? slots[i] : null;
       const want = c?.key ?? '';
       if (loaded.current[i] === want) continue;
       loaded.current[i] = want;
-      if (!c) { b.stop(i); setStatus(s => s.map((x, k) => (k === i ? { state: 'idle' } : x))); continue; }
-      const box = boxes.current[i];
-      if (!box) { loaded.current[i] = ''; continue; }
-      const p = channelPlayable(c);
-      setStatus(s => s.map((x, k) => (k === i ? { state: 'loading' } : x)));
-      (p.resolve ? p.resolve() : Promise.resolve(p.url))
-        .then(url => { if (loaded.current[i] === want) b.load(i, url, box); })
-        .catch(e => setStatus(s => s.map((x, k) => (k === i ? { state: 'error', msg: friendlyError(e) } : x))));
+      queue.current = queue.current.filter(x => x !== i);
+      b.stop(i);
+      setStatus(s => s.map((x, k) => (k === i ? { state: c ? 'loading' : 'idle' } : x)));
+      if (c) queue.current.push(i);
     }
-  }, [chans, layout, away]);
+    // The screen you're on starts first.
+    queue.current.sort((x, y) => (x === heard ? -1 : y === heard ? 1 : x - y));
+    if (starting.current < 0) startNext();
+  }, [slots, layout, away]);
 
   // Keep the pictures on their boxes when the layout or window changes.
   useLayoutEffect(() => {
@@ -79,14 +110,14 @@ export function Multi() {
   useEffect(() => { status.forEach((s, i) => { if (s.state === 'error') backend.current?.stop(i); }); }, [status]);
 
   // Sound follows the highlighted box.
-  useEffect(() => { backend.current?.audio(chans[heard] ? heard : -1); }, [heard, chans]);
+  useEffect(() => { backend.current?.audio(slots[heard] ? heard : -1); }, [heard, slots]);
   // Menus and the channel picker cover the boxes: hide the pictures meanwhile (sound carries on).
   useEffect(() => { backend.current?.visible(!overlayOpen.value && picker === null); }, [overlayOpen.value, picker]);
 
   const focusSlot = (i: number) => requestAnimationFrame(() => requestAnimationFrame(() => focusEl(screen.current?.querySelector<HTMLElement>(`.mv-tile[data-slot="${i}"]`))));
 
   const setChannel = (slot: number, c: Channel | null) => {
-    const next = [...chans];
+    const next = [...slots];
     // The same channel twice would use two connections for nothing: move it instead.
     const dup = c ? next.findIndex(x => x?.key === c.key) : -1;
     if (dup >= 0 && dup !== slot) next[dup] = null;
@@ -95,7 +126,7 @@ export function Multi() {
   };
 
   const zapSlot = (slot: number, d: number) => {
-    const c = chans[slot];
+    const c = slots[slot];
     if (!c) return;
     const list = catalog.value.live.filter(x => x.group === c.group && !isDivider(x.name));
     const i = list.findIndex(x => x.key === c.key);
@@ -104,7 +135,7 @@ export function Multi() {
   };
 
   const tileMenu = (slot: number) => {
-    const c = chans[slot];
+    const c = slots[slot];
     if (!c) { setPicker(slot); return; }
     openSheet(chName(c), () => (
       <>
@@ -124,14 +155,14 @@ export function Multi() {
     if (a === 'chup' || a === 'pageup') { zapSlot(slot, -1); return true; }
     if (a === 'chdown' || a === 'pagedown') { zapSlot(slot, 1); return true; }
     if (a === 'menu' || a === 'hold-ok' || a === 'info') { tileMenu(slot); return true; }
-  }) : undefined, [chans, picker]);
+  }) : undefined, [slots, picker]);
 
-  const filled = chans.slice(0, layout).filter(Boolean).length;
+  const filled = slots.slice(0, layout).filter(Boolean).length;
   return (
     <div class="screen" ref={screen}>
       {picker !== null && (
         <div class="mv-picker">
-          <ChannelPicker slot={picker} current={chans[picker]} onPick={c => { const s = picker; setChannel(s, c); setPicker(null); setHeard(s); focusSlot(s); }}
+          <ChannelPicker slot={picker} current={slots[picker]} onPick={c => { const s = picker; setChannel(s, c); setPicker(null); setHeard(s); focusSlot(s); }}
             onClose={() => { const s = picker; setPicker(null); focusSlot(s); }} />
         </div>
       )}
@@ -140,7 +171,7 @@ export function Multi() {
           <div class="mv-title"><Icon name="multi" /><b>Multi-Screen</b></div>
           <Wordmark class="gx-logo" player={false} />
           <div class="mv-layouts" data-nav-group>
-            {LAYOUTS.map(n => (
+            {LAYOUTS.filter(n => n <= cap).map(n => (
               <button key={n} class={`chip small${layout === n ? ' on' : ''}`} onClick={() => updateSettings({ multiLayout: n })} aria-label={`${n} screens`}>
                 <span class={`mv-icon l${n}`}>{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>{n}
               </button>
@@ -149,7 +180,7 @@ export function Multi() {
         </header>
         <div class={`mv-grid l${layout}`} data-nav-group="tiles">
           {Array.from({ length: layout }, (_, i) => {
-            const c = chans[i], st = status[i];
+            const c = slots[i], st = status[i];
             return (
               <button key={i} class={`mv-tile${heard === i && c ? ' heard' : ''}`} data-slot={i} data-autofocus={i === heard || undefined}
                 onFocus={() => setHeard(i)} onClick={() => tileMenu(i)}>
@@ -168,7 +199,7 @@ export function Multi() {
         </div>
         <p class="mv-hint">
           {filled ? 'The highlighted screen plays the sound. OK for options · Channel +/− changes the channel.' : 'Press OK on a screen to add a channel.'}
-          {' '}Each screen uses one connection to your provider.
+          {' '}Each screen uses one connection to your provider.{cap < 4 ? ` This device plays up to ${cap} screens smoothly.` : ''}
         </p>
       </div>
     </div>

@@ -1,11 +1,15 @@
 package com.matrixstreams.player;
 
+import android.app.ActivityManager;
 import android.content.Context;
+import android.media.MediaCodecList;
+import android.os.Build;
+import android.util.Log;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.TextureView;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -22,14 +26,21 @@ import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 
 import com.getcapacitor.JSObject;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Multi-screen: up to four live channels at once, each in its own box. Each box is an ExoPlayer
- * drawing on a TextureView, laid over the app (like the preview box) at the rectangle the page gives.
+ * drawing on a SurfaceView placed over the app window (media overlay) at the rectangle the page
+ * gives. Unlike a TextureView, a SurfaceView's frames go straight to the display hardware, so the
+ * app doesn't redraw itself for every video frame of every box (that is what made the app crawl).
  * Only one box is heard at a time. These players are separate from the main player, which the app
  * stops while multi-screen is open.
  */
@@ -40,8 +51,7 @@ class MultiScreen {
     private static class Slot {
         ExoPlayer player;
         FrameLayout box;
-        TextureView texture;
-        View shutter;
+        SurfaceView surface;
         String url;
         Map<String, String> headers;
         boolean hls, triedOther;
@@ -74,6 +84,50 @@ class MultiScreen {
         });
     }
 
+    private static final String TAG = "OrbitMulti";
+
+    /**
+     * Video decoders for the boxes: hardware only when the device has a hardware decoder for the
+     * format. A box falling back to a software decoder takes the whole processor of a TV stick, which
+     * is what made the app crawl and close; without one it fails with "can't decode another stream".
+     */
+    private static final MediaCodecSelector HARDWARE_FIRST = (mime, secure, tunneling) -> {
+        List<MediaCodecInfo> all = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling);
+        if (!mime.startsWith("video/")) return all;
+        List<MediaCodecInfo> hw = new ArrayList<>();
+        for (MediaCodecInfo c : all) if (!c.softwareOnly) hw.add(c);
+        return hw.isEmpty() ? all : hw;
+    };
+
+    /**
+     * How many boxes this device can play smoothly: by its memory (a 1 GB Fire TV Stick manages two,
+     * 1.5 GB three, 2 GB and up four) and by how many H.264 hardware decoders it can run at once.
+     */
+    static int capacity(Context ctx) {
+        int cap = 4;
+        try {
+            ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+            ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            long mb = mi.totalMem / (1024 * 1024);
+            if (am.isLowRamDevice() || mb < 1300) cap = 2;
+            else if (mb < 1800) cap = 3;
+        } catch (Exception ignored) {}
+        try {
+            for (android.media.MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (info.isEncoder()) continue;
+                boolean sw = Build.VERSION.SDK_INT >= 29 ? info.isSoftwareOnly() : info.getName().startsWith("OMX.google.") || info.getName().startsWith("c2.android.");
+                if (sw) continue;
+                for (String t : info.getSupportedTypes()) {
+                    if (!"video/avc".equalsIgnoreCase(t)) continue;
+                    int n = info.getCapabilitiesForType(t).getMaxSupportedInstances();
+                    if (n > 0 && n < cap) cap = Math.max(1, n);
+                }
+            }
+        } catch (Exception ignored) {}
+        return cap;
+    }
+
     private Slot slot(int i) {
         Slot s = slots[i];
         if (s != null) return s;
@@ -81,25 +135,30 @@ class MultiScreen {
         s.box = new FrameLayout(ctx);
         s.box.setBackgroundColor(Color.BLACK);
         s.box.setClipChildren(true);
-        s.texture = new TextureView(ctx);
-        s.box.addView(s.texture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
-        s.shutter = new View(ctx);
-        s.shutter.setBackgroundColor(Color.BLACK);
-        s.box.addView(s.shutter, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        s.surface = new SurfaceView(ctx);
+        s.surface.setZOrderMediaOverlay(true);
+        s.box.addView(s.surface, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
         s.box.setVisibility(View.GONE);
         root.addView(s.box, new FrameLayout.LayoutParams(1, 1));
 
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(ctx)
-                .setEnableDecoderFallback(true)
+                .setMediaCodecSelector(HARDWARE_FIRST)
+                .setEnableDecoderFallback(false)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF);
-        // Smaller buffers than full screen: four streams at once on a TV stick's memory.
-        DefaultLoadControl load = new DefaultLoadControl.Builder().setBufferDurationsMs(6000, 15000, 1500, 2500).build();
-        ExoPlayer p = new ExoPlayer.Builder(ctx, renderers).setLoadControl(load).build();
+        // Small buffers, capped in bytes too: several streams at once on a TV stick's memory.
+        DefaultLoadControl load = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(4000, 10000, 1000, 2000)
+                .setTargetBufferBytes(6 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .build();
+        ExoPlayer p = new ExoPlayer.Builder(ctx, renderers).setLoadControl(load).setReleaseTimeoutMs(300).build();
         // No audio focus: with it, each player would pause the others when it starts.
         p.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), false);
-        p.setVideoTextureView(s.texture);
+        p.setVideoSurfaceView(s.surface);
         p.setTrackSelectionParameters(p.getTrackSelectionParameters().buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                // Only the box being heard decodes its sound.
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, i != heard)
                 // A box is at most half the screen: no need to decode more than 1080p.
                 .setMaxVideoSize(1920, 1080)
                 .build());
@@ -110,12 +169,8 @@ class MultiScreen {
             @Override
             public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY) slot.reconnects = 0;
+                Log.d(TAG, "slot " + index + " state " + state);
                 emit(index, state == Player.STATE_READY ? "playing" : state == Player.STATE_BUFFERING ? "buffering" : state == Player.STATE_ENDED ? "ended" : "idle", null);
-            }
-
-            @Override
-            public void onRenderedFirstFrame() {
-                slot.shutter.setVisibility(View.GONE);
             }
 
             @Override
@@ -146,7 +201,6 @@ class MultiScreen {
         s.reconnects = 0;
         s.rect = rect;
         s.videoW = s.videoH = 0;
-        s.shutter.setVisibility(View.VISIBLE);
         root.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         layout(i);
         prepare(s);
@@ -160,6 +214,7 @@ class MultiScreen {
     }
 
     private void onError(int i, PlaybackException e) {
+        Log.w(TAG, "slot " + i + " error " + e.getErrorCodeName(), e);
         Slot s = slots[i];
         if (s == null || s.url == null) return;
         int code = e.errorCode;
@@ -212,8 +267,17 @@ class MultiScreen {
     }
 
     void setAudio(int i) {
+        if (i == heard) return;
         heard = i;
-        for (int k = 0; k < SLOTS; k++) if (slots[k] != null) slots[k].player.setVolume(k == i ? 1f : 0f);
+        for (int k = 0; k < SLOTS; k++) {
+            Slot s = slots[k];
+            if (s == null) continue;
+            boolean on = k == i;
+            s.player.setVolume(on ? 1f : 0f);
+            if (s.player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_AUDIO) == on) {
+                s.player.setTrackSelectionParameters(s.player.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !on).build());
+            }
+        }
     }
 
     void stop(int i) {
@@ -221,6 +285,7 @@ class MultiScreen {
         Slot s = slots[i];
         if (s == null) return;
         s.url = null;
+        s.player.stop();
         s.player.release();
         root.removeView(s.box);
         slots[i] = null;
@@ -253,11 +318,11 @@ class MultiScreen {
         }
     }
 
-    /** Places a box at its rectangle, with the picture filling it (cropping a little if the shapes differ). */
+    /** Places a box at its rectangle, with the picture as big as fits in it (black bars if the shapes differ). */
     private void layout(int i) {
         Slot s = slots[i];
         if (s == null) return;
-        if (s.rect == null || s.rect[2] <= 0 || s.rect[3] <= 0) { s.box.setVisibility(View.GONE); return; }
+        if (s.rect == null || s.rect[2] <= 0 || s.rect[3] <= 0) { Log.w(TAG, "slot " + i + " has no box"); s.box.setVisibility(View.GONE); return; }
         int[] wvLoc = new int[2], rLoc = new int[2];
         plugin.getBridge().getWebView().getLocationInWindow(wvLoc);
         root.getLocationInWindow(rLoc);
@@ -270,9 +335,10 @@ class MultiScreen {
         float va = s.videoW > 0 && s.videoH > 0 ? s.videoW * s.pixelRatio / s.videoH : 16f / 9f;
         float ba = (float) fw / fh;
         int sw, sh;
-        if (ba > va) { sw = fw; sh = Math.round(fw / va); } else { sh = fh; sw = Math.round(fh * va); }
-        s.texture.setLayoutParams(new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
+        if (ba > va) { sh = fh; sw = Math.round(fh * va); } else { sw = fw; sh = Math.round(fw / va); }
+        s.surface.setLayoutParams(new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
         s.box.setVisibility(View.VISIBLE);
+        Log.d(TAG, "slot " + i + " box " + lp.leftMargin + "," + lp.topMargin + " " + fw + "x" + fh);
     }
 
     private void emit(int i, String state, String message) {

@@ -9,6 +9,8 @@ import { settings } from '../sources/library';
 
 export type MultiState = 'loading' | 'buffering' | 'playing' | 'error' | 'idle' | 'ended';
 export interface MultiBackend {
+  /** How many screens this device can play at once. */
+  capacity(): Promise<number>;
   load(slot: number, url: string, box: HTMLElement): void;
   layout(slot: number, box: HTMLElement): void;
   audio(slot: number): void;
@@ -25,7 +27,9 @@ const nativeRect = (el: HTMLElement) => {
 class NativeMulti implements MultiBackend {
   private sub = OrbitPlayer.addListener('multiState', e => this.on(e.slot, e.state as MultiState, e.message));
   constructor(private on: (slot: number, s: MultiState, msg?: string) => void) {}
+  capacity() { return OrbitPlayer.multiInfo().then(r => r.capacity || 2).catch(() => 2); }
   load(slot: number, url: string, box: HTMLElement) {
+    if (!box.getBoundingClientRect().width) console.warn('[orbit] multi box has no width', slot);
     OrbitPlayer.multiLoad({ slot, url, headers: { 'User-Agent': PLAYER_UA }, rect: nativeRect(box) }).catch(() => this.on(slot, 'error', 'The stream could not be played.'));
   }
   layout(slot: number, box: HTMLElement) { OrbitPlayer.multiRect({ slot, rect: nativeRect(box) }).catch(() => {}); }
@@ -41,6 +45,7 @@ class WebMulti implements MultiBackend {
   private slots: (WebSlot | null)[] = [null, null, null, null];
   private heard = -1;
   constructor(private on: (slot: number, s: MultiState, msg?: string) => void) {}
+  capacity() { return Promise.resolve(PLATFORM === 'ios' || PLATFORM === 'android' ? 2 : 4); }
   load(slot: number, url: string, box: HTMLElement) {
     this.stop(slot);
     const v = document.createElement('video');
