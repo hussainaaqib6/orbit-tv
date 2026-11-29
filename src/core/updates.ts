@@ -1,6 +1,7 @@
 // In-app updates (Android: Fire TV, Android TV, phones). Every published build comes with a small
 // version.json next to the APK. When the app starts, and once a day after that, it compares that
-// build number with its own; if a newer one is out, Home shows a message with Update now / Later.
+// build number with its own (at every start, then every half hour and on returning to the app); if a
+// newer one is out, Home shows a message with Update now / Later.
 // Update now downloads the APK into the app's cache and opens Android's installer: the viewer
 // presses Install and keeps their playlists and settings.
 import { signal } from '@preact/signals';
@@ -21,37 +22,49 @@ export const updateStatus = signal<string>('');
 
 export const updatesSupported = PLATFORM === 'android';
 
-/** Looks for a newer build (at most once a day unless `force`). Never throws. */
-export async function checkForUpdate(force = false): Promise<void> {
-  if (!updatesSupported) return;
+const RECHECK = 10 * 60 * 1000;
+/** This build's number, for Settings → About. */
+export const myVersion = signal<{ versionName: string; versionCode: number } | null>(null);
+
+/**
+ * Looks for a newer build (the file is tiny, so this is cheap; repeated calls within ten minutes
+ * reuse the last answer unless `fresh`). `asked`: the viewer pressed Check for updates, so a build
+ * put off with Later shows too. Never throws. Returns true when a newer build is out.
+ */
+export async function checkForUpdate(fresh = false, asked = false): Promise<boolean> {
+  if (!updatesSupported) return false;
   const now = Date.now();
-  if (!force && now - store.get<number>('updateCheckedAt', 0) < DAY) {
-    // Checked recently: still show what was found last time (unless put off with Later).
+  if (!fresh && now - store.get<number>('updateCheckedAt', 0) < RECHECK) {
     const known = store.get<UpdateInfo | null>('updateKnown', null);
-    if (known) await offer(known);
-    return;
+    return known ? offer(known, asked) : false;
   }
   try {
-    const info = JSON.parse(await getText(`${BASE}version.json`, { timeoutMs: 15000 })) as UpdateInfo;
+    // A different address each time, so no cache in between hands back an old answer.
+    const info = JSON.parse(await getText(`${BASE}version.json?t=${now}`, { timeoutMs: 15000 })) as UpdateInfo;
     store.set('updateCheckedAt', now);
-    if (!info || typeof info.versionCode !== 'number') return;
+    if (!info || typeof info.versionCode !== 'number') return false;
     store.set('updateKnown', info);
-    await offer(info);
+    return offer(info, asked);
   } catch (e) {
     console.info('[orbit] update check failed', e instanceof Error ? e.message : e);
+    return false;
   }
 }
 
-async function offer(info: UpdateInfo) {
+async function offer(info: UpdateInfo, asked: boolean): Promise<boolean> {
   const mine = await OrbitPlayer.appInfo().catch(() => null);
-  if (!mine || info.versionCode <= mine.versionCode) { updateAvailable.value = null; return; }
-  if (Date.now() < store.get<number>('updateLaterUntil', 0)) return;
+  if (mine) myVersion.value = mine;
+  if (!mine || info.versionCode <= mine.versionCode) { updateAvailable.value = null; return false; }
+  // Later puts off this build for a day; a newer build than the one put off shows straight away.
+  const later = store.get<{ until: number; code: number } | null>('updateLater', null);
+  if (!asked && later && Date.now() < later.until && info.versionCode <= later.code) return true;
   updateAvailable.value = info;
+  return true;
 }
 
-/** Later: hide the message for a day. */
+/** Later: hide the message for a day (or until an even newer build comes out). */
 export function remindLater() {
-  store.set('updateLaterUntil', Date.now() + DAY);
+  store.set('updateLater', { until: Date.now() + DAY, code: updateAvailable.value?.versionCode ?? 0 });
   updateAvailable.value = null;
 }
 

@@ -96,11 +96,14 @@ export function App() {
   // The viewer's theme (Settings → Colours & theme).
   useEffect(() => { applyTheme(settings.value.theme); }, [settings.value.theme]);
 
-  // New version? Checked a little after start (so it never slows loading), then every few hours.
+  // New version? Checked a little after start (so it never slows loading), every half hour, and
+  // whenever the app comes back to the front (a Fire TV keeps apps running in the background).
   useEffect(() => {
-    const first = setTimeout(() => checkForUpdate(), 20000);
-    const again = setInterval(() => checkForUpdate(), 6 * 3600 * 1000);
-    return () => { clearTimeout(first); clearInterval(again); };
+    const first = setTimeout(() => checkForUpdate(true), 8000);
+    const again = setInterval(() => checkForUpdate(true), 30 * 60 * 1000);
+    const back = () => { if (document.visibilityState === 'visible') checkForUpdate(); };
+    document.addEventListener('visibilitychange', back);
+    return () => { clearTimeout(first); clearInterval(again); document.removeEventListener('visibilitychange', back); };
   }, []);
 
   // Put focus into each new screen (unless the player is full screen), and after the first load.
