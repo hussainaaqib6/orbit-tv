@@ -7,7 +7,7 @@ interface Entry { name: RootName; label: string; icon: IconName }
 /** Every top-level screen; Settings → Remote buttons and older saved menu orders still refer to these. */
 export const MENU_ITEMS: Entry[] = [
   { name: 'home', label: 'Home', icon: 'home' }, { name: 'search', label: 'Search', icon: 'search' }, { name: 'guide', label: 'TV Guide', icon: 'guide' },
-  { name: 'live', label: 'Live TV', icon: 'live' }, { name: 'sports', label: 'Live Sports', icon: 'sports' }, { name: 'catchup', label: 'Catch Up', icon: 'history' }, { name: 'movies', label: 'Movies', icon: 'movies' },
+  { name: 'live', label: 'Live TV', icon: 'live' }, { name: 'sports', label: 'Live Sports', icon: 'sports' }, { name: 'catchup', label: 'Catch Up', icon: 'history' }, { name: 'multi', label: 'Multi-Screen', icon: 'multi' }, { name: 'movies', label: 'Movies', icon: 'movies' },
   { name: 'series', label: 'Series', icon: 'series' }, { name: 'favourites', label: 'Favourites', icon: 'heart' },
 ];
 /** Menu items in the viewer's order (new items they haven't placed go at the end). */

@@ -774,13 +774,13 @@ public class OrbitPlayerPlugin extends Plugin {
         });
     }
 
-    private static boolean isHlsUrl(String u) {
+    static boolean isHlsUrl(String u) {
         String path = Uri.parse(u).getPath();
         return (path != null && path.toLowerCase(Locale.ROOT).endsWith(".m3u8")) || u.toLowerCase(Locale.ROOT).contains("m3u8");
     }
 
-    private void prepare(double startSec) {
-        ExoPlayer p = ensurePlayer();
+    /** The media source for a stream: HLS, or anything else (MPEG-TS, MP4, MKV…) read progressively. */
+    static MediaSource buildSource(String url, Map<String, String> headers, boolean live, boolean hls) {
         String ua = headers.containsKey("User-Agent") ? headers.get("User-Agent") : "VLC/3.0.21 LibVLC/3.0.21";
         Map<String, String> extra = new HashMap<>(headers);
         extra.remove("User-Agent");
@@ -793,19 +793,22 @@ public class OrbitPlayerPlugin extends Plugin {
         // IPTV MPEG-TS often starts mid-GOP or has no IDR flags; these flags make it start reliably.
         int tsFlags = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS;
         MediaItem item = new MediaItem.Builder().setUri(url).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(live ? 8000 : C.TIME_UNSET).build()).build();
-        MediaSource source;
-        if (forceHls) {
-            source = new HlsMediaSource.Factory(http)
+        if (hls) {
+            return new HlsMediaSource.Factory(http)
                     .setExtractorFactory(new DefaultHlsExtractorFactory(tsFlags, true))
                     .setAllowChunklessPreparation(true)
                     .createMediaSource(item);
-        } else {
-            // Live subtitles: DVB subtitles and CEA-608 captions are picked up by the default TS reader.
-            DefaultExtractorsFactory ex = new DefaultExtractorsFactory()
-                    .setTsExtractorFlags(tsFlags)
-                    .setConstantBitrateSeekingEnabled(true);
-            source = new ProgressiveMediaSource.Factory(http, ex).createMediaSource(item);
         }
+        // Live subtitles: DVB subtitles and CEA-608 captions are picked up by the default TS reader.
+        DefaultExtractorsFactory ex = new DefaultExtractorsFactory()
+                .setTsExtractorFlags(tsFlags)
+                .setConstantBitrateSeekingEnabled(true);
+        return new ProgressiveMediaSource.Factory(http, ex).createMediaSource(item);
+    }
+
+    private void prepare(double startSec) {
+        ExoPlayer p = ensurePlayer();
+        MediaSource source = buildSource(url, headers, live, forceHls);
         p.setMediaSource(source, startSec > 0 ? (long) (startSec * 1000) : C.TIME_UNSET);
         p.setPlaybackParameters(PlaybackParameters.DEFAULT);
         p.prepare();
@@ -1064,7 +1067,7 @@ public class OrbitPlayerPlugin extends Plugin {
      * scale is the WebView's real width over the page width, which is right whatever pixel ratio the
      * WebView claims.
      */
-    private int[] rectFrom(JSObject r) {
+    int[] rectFrom(JSObject r) {
         if (r == null || !r.has("width")) return null;
         WebView wv = getBridge().getWebView();
         double vw = r.optDouble("vw", 0), vh = r.optDouble("vh", 0);
@@ -1161,12 +1164,75 @@ public class OrbitPlayerPlugin extends Plugin {
         }
     }
 
+    /* ------------------------------ multi-screen ------------------------------ */
+
+    private MultiScreen multi;
+
+    private MultiScreen multi() {
+        if (multi == null) multi = new MultiScreen(this, getActivity().findViewById(android.R.id.content));
+        return multi;
+    }
+
+    /** For MultiScreen, which can't call the protected notifyListeners itself. */
+    void emit(String event, JSObject data) { notifyListeners(event, data); }
+
+    @PluginMethod
+    public void multiLoad(PluginCall call) {
+        int slot = call.getInt("slot", 0);
+        String u = call.getString("url");
+        if (u == null || u.isEmpty()) { call.reject("No stream address"); return; }
+        Map<String, String> h = new HashMap<>();
+        JSObject hs = call.getObject("headers", new JSObject());
+        Iterator<String> keys = hs.keys();
+        while (keys.hasNext()) { String k = keys.next(); h.put(k, hs.getString(k)); }
+        JSObject r = call.getObject("rect", null);
+        main.post(() -> { multi().load(slot, u, h, rectFrom(r)); call.resolve(); });
+    }
+
+    @PluginMethod
+    public void multiRect(PluginCall call) {
+        int slot = call.getInt("slot", 0);
+        JSObject r = call.getObject("rect", null);
+        main.post(() -> { multi().setRect(slot, rectFrom(r)); call.resolve(); });
+    }
+
+    /** Which screen is heard (-1: none). */
+    @PluginMethod
+    public void multiAudio(PluginCall call) {
+        int slot = call.getInt("slot", -1);
+        main.post(() -> { multi().setAudio(slot); call.resolve(); });
+    }
+
+    /** Stops one screen, or all of them without a slot. */
+    @PluginMethod
+    public void multiStop(PluginCall call) {
+        Integer slot = call.getInt("slot");
+        main.post(() -> {
+            if (multi != null) { if (slot == null) multi.stopAll(); else multi.stop(slot); }
+            call.resolve();
+        });
+    }
+
+    /** Hides the pictures (sound carries on) while a menu covers them. */
+    @PluginMethod
+    public void multiVisible(PluginCall call) {
+        boolean v = Boolean.TRUE.equals(call.getBoolean("visible", true));
+        main.post(() -> { if (multi != null) multi.setVisible(v); call.resolve(); });
+    }
+
     /* ------------------------------ lifecycle ------------------------------ */
 
     @Override
     protected void handleOnPause() {
         super.handleOnPause();
         if (player != null) player.setPlayWhenReady(false);
+        if (multi != null) multi.pauseAll();
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        if (multi != null) multi.resumeAll();
     }
 
     @Override
@@ -1176,6 +1242,7 @@ public class OrbitPlayerPlugin extends Plugin {
         downloads.shutdownNow();
         stopPairingServer();
         if (player != null) { player.release(); player = null; }
+        if (multi != null) { multi.stopAll(); multi = null; }
         if (instance == this) instance = null;
     }
 }

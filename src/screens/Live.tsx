@@ -35,7 +35,7 @@ export function Live({ initialGroup }: { initialGroup?: string }) {
   const idx = itemIndex.value;
   const favs = useMemo(() => favourites.value.map(k => idx.get(k)).filter((x): x is Channel => x?.kind === 'live'), [favourites.value, idx]);
   const recent = useMemo(() => recentChannels.value.map(k => idx.get(k)).filter((x): x is Channel => x?.kind === 'live'), [recentChannels.value, idx]);
-  const groups = useMemo(() => groupsOf(all), [all]);
+  const groups = useMemo(() => groupsOf(all, 'live'), [all, settings.value.groupOrder]);
   // Channels per category, worked out once so switching category is instant.
   const byGroup = useMemo(() => {
     const m = new Map<string, Channel[]>();

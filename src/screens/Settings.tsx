@@ -1,5 +1,5 @@
 // Settings: playlists, player, subtitles, TV guide, general and integrations.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { connectionsLabel, refreshConnections } from '../services/connections';
 import type { ComponentChildren } from 'preact';
 import { rawCatalog, groupsOf, sources, settings, updateSettings, updateSource, removeSource, reload, reloadGuide, loading, type Settings as S, type Aspect } from '../sources/library';
@@ -10,6 +10,7 @@ import { confirmDialog, toast } from '../ui/overlays';
 import { Icon, type IconName } from '../ui/icons';
 import { PLATFORM } from '../core/platform';
 import { focusEl } from '../nav/focus';
+import { onAction } from '../nav/keys';
 import { defaults } from '../core/platform';
 import { APP_NAME } from '../core/brand';
 import { groupKey, isAdultGroup, unlocked, type Kind } from '../sources/restrictions';
@@ -305,7 +306,11 @@ function Categories() {
   const s = settings.value;
   const c = rawCatalog.value;
   const [kind, setKind] = useState<Kind>('live');
-  const list = groupsOf<{ group: string }>(kind === "live" ? c.live : kind === "movie" ? c.movies : c.series);
+  const [mode, setMode] = useState<'show' | 'order'>('show');
+  const [moving, setMoving] = useState<string | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const items = kind === 'live' ? c.live : kind === 'movie' ? c.movies : c.series;
+  const list = groupsOf<{ group: string }>(items, kind);
   const state = (g: string): GroupState => s.lockedGroups.includes(groupKey(kind, g)) ? 'locked' : s.hiddenGroups.includes(groupKey(kind, g)) ? 'hidden' : 'shown';
   const cycle = async (g: string) => {
     const k = groupKey(kind, g);
@@ -318,24 +323,85 @@ function Categories() {
     });
   };
   const label: Record<GroupState, string> = { shown: 'Shown', hidden: 'Hidden', locked: 'Needs PIN' };
+
+  const saveOrder = (names: string[] | null) => {
+    const o = { ...settings.value.groupOrder };
+    if (names) o[kind] = names; else delete o[kind];
+    updateSettings({ groupOrder: o });
+  };
+  const refocus = (g: string, sel = '.cat-order-name') => requestAnimationFrame(() => {
+    const row = box.current?.querySelector<HTMLElement>(`[data-g="${CSS.escape(g)}"]`);
+    const el = row?.querySelector<HTMLButtonElement>(sel);
+    focusEl(el && !el.disabled ? el : row?.querySelector<HTMLElement>('.cat-order-name'));
+  });
+  /** Moves a category up (-1) or down (+1), or to the top/bottom (±Infinity). */
+  const move = (g: string, d: number, sel?: string) => {
+    const names = groupsOf<{ group: string }>(items, kind).map(x => x.name);
+    const i = names.indexOf(g);
+    const j = Math.max(0, Math.min(names.length - 1, d === Infinity ? names.length - 1 : d === -Infinity ? 0 : i + d));
+    if (i < 0 || i === j) return;
+    names.splice(i, 1);
+    names.splice(j, 0, g);
+    saveOrder(names);
+    refocus(g, sel);
+  };
+
+  // While a category is picked up, Up/Down move it and OK or Back puts it down.
+  useEffect(() => box.current ? onAction(box.current, a => {
+    if (!moving) return;
+    if (a === 'up' || a === 'down') { move(moving, a === 'up' ? -1 : 1); return true; }
+    if (a === 'pageup' || a === 'chup') { move(moving, -10); return true; }
+    if (a === 'pagedown' || a === 'chdown') { move(moving, 10); return true; }
+    if (a === 'back' || a === 'left' || a === 'right') { setMoving(null); return true; }
+  }) : undefined, [moving, kind, items, s.groupOrder]);
+  useEffect(() => setMoving(null), [kind, mode]);
+
+  const custom = !!s.groupOrder?.[kind]?.length;
   return (
     <>
       <h2>Categories</h2>
-      <p class="muted" style={{ maxWidth: '44rem', marginBottom: '1rem' }}>OK on a category switches it between shown and hidden{s.pinHash ? ', and needing the PIN' : ''}. Hidden categories disappear from lists, search, the guide and sports; favourites from them stay, marked with a crossed-out eye.</p>
-      <div class="choice" data-nav-group style={{ marginBottom: '1rem' }}>
+      <p class="muted" style={{ maxWidth: '44rem', marginBottom: '1rem' }}>
+        {mode === 'show'
+          ? <>OK on a category switches it between shown and hidden{s.pinHash ? ', and needing the PIN' : ''}. Hidden categories disappear from lists, search, the guide and sports; favourites from them stay, marked with a crossed-out eye.</>
+          : <>Put the categories in the order you want. OK on a category picks it up; move it with Up and Down, then press OK to put it down. Or use the arrows beside it. The new order is used in Live TV, Catch Up, the guide, Films and Series.</>}
+      </p>
+      <div class="choice" data-nav-group style={{ marginBottom: '0.7rem' }}>
         {([['live', 'Channels'], ['movie', 'Films'], ['series', 'Series']] as [Kind, string][]).map(([k, l]) => <button key={k} class={`chip${kind === k ? ' on' : ''}`} onClick={() => setKind(k)}>{l}</button>)}
       </div>
-      <div class="stack" data-setting="categories">
-        {list.map(g => {
-          const st = state(g.name);
-          return (
-            <button key={g.name} class={`toggle${st === 'shown' ? ' on' : ''}`} onClick={() => cycle(g.name)}>
-              <span>{g.name} <span class="muted">({g.count})</span>{isAdultGroup(g.name) && s.lockAdult && s.pinHash && <div class="muted" style={{ fontSize: '0.85rem' }}>Adult: needs the PIN</div>}</span>
-              <span class={`gstate ${st}`}>{st === 'hidden' && <Icon name="hidden" />}{label[st]}</span>
-            </button>
-          );
-        })}
+      <div class="choice" data-nav-group style={{ marginBottom: '1rem' }}>
+        <button class={`chip${mode === 'show' ? ' on' : ''}`} onClick={() => setMode('show')}><Icon name="hidden" />Show or hide</button>
+        <button class={`chip${mode === 'order' ? ' on' : ''}`} onClick={() => setMode('order')}><Icon name="sort" />Rearrange</button>
+        {mode === 'order' && <button class="chip" onClick={() => { saveOrder([...list.map(g => g.name)].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))); toast('Sorted A–Z'); }}>A–Z</button>}
+        {mode === 'order' && custom && <button class="chip" onClick={() => { saveOrder(null); toast('Back to the playlist order'); }}><Icon name="restart" />Playlist order</button>}
       </div>
+      {mode === 'show' ? (
+        <div class="stack" data-setting="categories">
+          {list.map(g => {
+            const st = state(g.name);
+            return (
+              <button key={g.name} class={`toggle${st === 'shown' ? ' on' : ''}`} onClick={() => cycle(g.name)}>
+                <span>{g.name} <span class="muted">({g.count})</span>{isAdultGroup(g.name) && s.lockAdult && s.pinHash && <div class="muted" style={{ fontSize: '0.85rem' }}>Adult: needs the PIN</div>}</span>
+                <span class={`gstate ${st}`}>{st === 'hidden' && <Icon name="hidden" />}{label[st]}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="stack cat-order" ref={box} data-setting="categories">
+          {list.map((g, i) => (
+            <div key={g.name} class={`cat-order-row${moving === g.name ? ' moving' : ''}`} data-g={g.name} data-nav-group>
+              <button class="toggle cat-order-name" onClick={() => { setMoving(moving === g.name ? null : g.name); refocus(g.name); }}>
+                <span class="cat-order-pos tnum">{i + 1}</span>
+                <Icon name="grip" />
+                <span class="clip">{g.name} <span class="muted">({g.count})</span></span>
+                <span class="gstate">{moving === g.name ? 'Moving: Up / Down, OK to drop' : state(g.name) !== 'shown' ? label[state(g.name)] : ''}</span>
+              </button>
+              <button class="btn icon" aria-label={`Move ${g.name} up`} disabled={i === 0} onClick={() => move(g.name, -1, '[data-dir=up]')} data-dir="up"><Icon name="up" /></button>
+              <button class="btn icon" aria-label={`Move ${g.name} down`} disabled={i === list.length - 1} onClick={() => move(g.name, 1, '[data-dir=down]')} data-dir="down"><Icon name="down" /></button>
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

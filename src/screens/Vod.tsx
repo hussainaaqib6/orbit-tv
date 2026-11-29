@@ -40,7 +40,7 @@ const ALL = '\u0001all', FAV = '\u0001fav', CONT = '\u0001cont';
 
 export function Vod({ kind }: { kind: 'movies' | 'series' }) {
   const items: (Movie | Series)[] = kind === 'movies' ? catalog.value.movies : catalog.value.series;
-  const groups = useMemo(() => groupsOf(items), [items]);
+  const groups = useMemo(() => groupsOf(items, kind === 'movies' ? 'movie' : 'series'), [items, settings.value.groupOrder]);
   const favSet = useMemo(() => new Set(favourites.value), [favourites.value]);
   const favs = useMemo(() => items.filter(x => favSet.has(x.key)), [items, favSet]);
   const inProgress = useMemo(() => {

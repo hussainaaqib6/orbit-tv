@@ -104,6 +104,7 @@ export function Home() {
           <Tile icon="account" label="Account" onClick={go({ name: 'settings', section: 'playlists' })} />
           <Tile icon="history" label="Catch Up" onClick={go({ name: 'catchup' })} />
           <Tile icon="sports" label="Sports" onClick={go({ name: 'sports' })} />
+          <Tile icon="multi" label="Multi-Screen" onClick={go({ name: 'multi' })} />
         </div>
         <div class="gx-expire tnum">
           {expires ? <b>Expiration: {new Date(expires).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })}</b> : null}

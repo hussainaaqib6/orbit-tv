@@ -68,6 +68,11 @@ export interface Settings {
   hiddenGroups: string[];
   /** Categories that need the PIN. */
   lockedGroups: string[];
+  /** The viewer's own category order per kind ('live', 'movie', 'series'); categories not listed follow in playlist order. */
+  groupOrder: Record<string, string[]>;
+  /** Multi-screen: layout (2, 3 or 4 screens) and the channel key in each screen ('' = empty). */
+  multiLayout: number;
+  multiChannels: string[];
   /** SHA-256 of the parental PIN ('' = no PIN). */
   pinHash: string;
   /** With a PIN: adult categories need it too. */
@@ -102,7 +107,7 @@ const DEFAULT_SETTINGS: Settings = {
   subSize: 100, subBackground: true, autoSubtitles: true, askBeforeExit: true, showNumbers: true, autoplayNext: true,
   miniPlayer: true, previewFollows: false, previewMuted: false, showFinishTime: true, recoveryDelay: 10, autoFailover: true,
   lastChannelButton: true, numbering: 'playlist', matchCards: 'classic', sportsMyChannels: false,
-  hiddenGroups: [], lockedGroups: [], pinHash: '', lockAdult: true, lockSettings: false,
+  hiddenGroups: [], lockedGroups: [], groupOrder: {}, multiLayout: 4, multiChannels: [], pinHash: '', lockAdult: true, lockSettings: false,
   remoteMap: {}, menuOrder: [], menuHidden: [], theme: DEFAULT_THEME, themes: [],
   sortDefault: {}, sortByGroup: {}, vodView: {}, homeRows: [], rateThis: true, liveSubtitles: false,
 };
@@ -274,10 +279,18 @@ export function channelByNumber(n: number): Channel | undefined {
 }
 
 /** Categories in first-seen order with counts. */
-export function groupsOf<T extends { group: string }>(items: T[]): { name: string; count: number }[] {
+/**
+ * The categories in a list with how many items each has, in playlist order, or in the viewer's own
+ * order for that kind (Settings → Categories) when `kind` is given.
+ */
+export function groupsOf<T extends { group: string }>(items: T[], kind?: string): { name: string; count: number }[] {
   const m = new Map<string, number>();
   for (const x of items) m.set(x.group, (m.get(x.group) ?? 0) + 1);
-  return [...m].map(([name, count]) => ({ name, count }));
+  const out = [...m].map(([name, count]) => ({ name, count }));
+  const order = kind ? settings.value.groupOrder?.[kind] : undefined;
+  if (!order?.length) return out;
+  const pos = new Map(order.map((g, i) => [g, i]));
+  return out.map((g, i) => ({ g, k: pos.get(g.name) ?? order.length + i })).sort((a, b) => a.k - b.k).map(x => x.g);
 }
 
 /* ------------------------------ sources ------------------------------ */

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { memo } from 'preact/compat';
 import type { ComponentChildren } from 'preact';
-import { catalog, groupsOf, programmesFor, sourceById } from '../sources/library';
+import { catalog, groupsOf, programmesFor, settings, sourceById } from '../sources/library';
 import { catchupProgrammes } from '../sources/catchup';
 import type { Channel, Programme } from '../sources/types';
 import { VirtualList, rowProps } from '../ui/VirtualList';
@@ -28,7 +28,7 @@ const chName = (c: Channel) => cleanChannelName(c.name).name;
 
 export function CatchUp() {
   const all = useMemo(() => catalog.value.live.filter(c => c.catchup && c.catchup.days > 0 && !isDivider(c.name)), [catalog.value.live]);
-  const groups = useMemo(() => groupsOf(all), [all]);
+  const groups = useMemo(() => groupsOf(all, 'live'), [all, settings.value.groupOrder]);
   const [group, setGroup] = useState<string>(ALL);
   const search = useSectionSearch(all, chName);
   const channels = useMemo(() => search.results ?? (group === ALL ? all : all.filter(c => c.group === group)), [all, group, search.results]);
