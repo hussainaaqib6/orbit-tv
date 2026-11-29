@@ -1,5 +1,5 @@
 // The player's side sheets: subtitles (with timing), audio, picture, speed, episodes and options.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { openSheet, replaceSheet, closeSheet, closeAllSheets, SheetItem, toast } from '../ui/overlays';
 import { Icon } from '../ui/icons';
 import * as P from './controller';
@@ -100,30 +100,58 @@ const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ar', 'tr', 'ro',
 
 function OpenSubtitlesBody() {
   const cur = P.current.value!;
+  const isEp = !!(cur.kind === 'episode' && cur.series && cur.episode);
+  const autoName = cleanTitle(isEp ? cur.series!.name : cur.title).title;
   const [lang, setLang] = useState(settings.value.subLang);
+  // What the person typed; `asked` is the search actually run (null = the automatic one).
+  const [query, setQuery] = useState(autoName);
+  const [asked, setAsked] = useState<string | null>(null);
   const [state, setState] = useState<{ busy: string; results: SubtitleResult[]; error: string }>({ busy: 'Checking the video…', results: [], error: '' });
+  const file = useRef<{ url: string; hash: string } | null>(null);
 
   useEffect(() => {
     let live = true;
     (async () => {
       try {
-        const url = cur.resolve ? await cur.resolve() : cur.url;
-        setState(s => ({ ...s, busy: 'Matching subtitles to this file…' }));
-        const hash = await hashRemote(url);
-        const isEp = cur.kind === 'episode' && cur.series && cur.episode;
-        const name = isEp ? cur.series!.name : cur.title;
-        let tmdbId: number | undefined;
-        try { tmdbId = (await tmdbLookup(isEp ? 'series' : 'movie', name, (itemIndex.value.get(cur.key) as Movie | undefined)?.year ?? 0))?.id; } catch {}
-        setState(s => ({ ...s, busy: 'Searching OpenSubtitles…' }));
+        if (!file.current) {
+          setState(s => ({ ...s, busy: 'Checking the video…' }));
+          const url = cur.resolve ? await cur.resolve() : cur.url;
+          setState(s => ({ ...s, busy: 'Matching subtitles to this file…' }));
+          let hash = '';
+          try { hash = await hashRemote(url); } catch {}
+          file.current = { url, hash };
+        }
+        const { url, hash } = file.current;
         const fileName = decodeURIComponent(url.split('?')[0].split('/').pop() ?? '');
-        const results = await searchSubtitles({ query: cleanTitle(name).title, language: lang, hash, tmdbId, season: isEp ? cur.episode!.season : undefined, episode: isEp ? cur.episode!.episode : undefined }, `${name} ${fileName}`);
-        if (live) setState({ busy: '', results, error: results.length ? '' : 'No subtitles found in this language.' });
+        let results: SubtitleResult[];
+        if (asked === null) {
+          let tmdbId: number | undefined;
+          try { tmdbId = (await tmdbLookup(isEp ? 'series' : 'movie', autoName, (itemIndex.value.get(cur.key) as Movie | undefined)?.year ?? 0))?.id; } catch {}
+          setState(s => ({ ...s, busy: 'Searching OpenSubtitles…' }));
+          results = await searchSubtitles({ query: autoName, language: lang, hash: hash || undefined, tmdbId, season: isEp ? cur.episode!.season : undefined, episode: isEp ? cur.episode!.episode : undefined }, `${autoName} ${fileName}`);
+        } else {
+          // A typed name: search by that name only. "S02E05" in the text picks that episode.
+          setState(s => ({ ...s, busy: `Searching for “${asked}”…` }));
+          const se = /\bs(\d{1,2})\s*e(\d{1,3})\b/i.exec(asked);
+          const text = se ? asked.replace(se[0], ' ').replace(/\s+/g, ' ').trim() : asked;
+          const season = se ? +se[1] : isEp ? cur.episode!.season : undefined;
+          const episode = se ? +se[2] : isEp ? cur.episode!.episode : undefined;
+          results = await searchSubtitles({ query: text, language: lang, season, episode }, `${text} ${fileName}`);
+        }
+        if (live) setState({ busy: '', results, error: results.length ? '' : 'No subtitles found. Try typing the name differently.' });
       } catch (e) {
         if (live) setState({ busy: '', results: [], error: friendlyError(e) });
       }
     })();
     return () => { live = false; };
-  }, [lang]);
+  }, [lang, asked]);
+
+  const runSearch = () => {
+    const q = query.trim();
+    if (!q || q === asked) return;
+    setState({ busy: `Searching for “${q}”…`, results: [], error: '' });
+    setAsked(q);
+  };
 
   const pick = async (r: SubtitleResult) => {
     toast('Downloading subtitles…');
@@ -138,6 +166,15 @@ function OpenSubtitlesBody() {
 
   return (
     <>
+      <form class="os-search" onSubmit={e => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur?.(); runSearch(); }}>
+        <label class="sec-search">
+          <Icon name="search" />
+          <input class="input" value={query} placeholder="Type the film or show name" aria-label="Name to search for subtitles"
+            spellcheck={false} autocomplete="off" enterkeyhint="search" onInput={e => setQuery((e.target as HTMLInputElement).value)} />
+        </label>
+        <button type="submit" class="btn">Search</button>
+      </form>
+      <p class="hint" style={{ padding: '0 0.9rem 0.5rem' }}>{isEp ? 'Wrong results? Type the show name and search. Add S01E02 for a different episode.' : 'Wrong results? Type the film name and search.'}</p>
       <div class="choice" style={{ padding: '0 0.9rem 0.6rem' }}>
         {LANGS.map(l => <button key={l} class={`chip${l === lang ? ' on' : ''}`} onClick={() => setLang(l)} data-autofocus={l === lang || undefined}>{l}</button>)}
       </div>
