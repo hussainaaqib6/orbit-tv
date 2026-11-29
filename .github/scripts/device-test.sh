@@ -93,6 +93,33 @@ shot 21-tv-guide 6
 key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
 shot 22-tv-guide-scrolled 3
 mem guide
+# Multi-Screen: Back Home, Left to Live TV, Down to the footer, Right three times.
+key BACK BACK DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_DOWN DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
+shot 30-multi-tile 1
+key DPAD_CENTER
+shot 31-multi-open 3
+adb logcat -d | grep -E "OrbitMulti|multi" | tail -3
+# Screen 1: OK opens the channel picker, Right into the channels, OK on the first.
+key DPAD_CENTER
+shot 32-multi-picker 2
+key DPAD_RIGHT DPAD_CENTER
+shot 33-multi-one 8
+mem multi-one
+# Screen 2 and 3: the next channels in the list.
+key DPAD_RIGHT DPAD_CENTER DPAD_RIGHT DPAD_DOWN DPAD_CENTER
+shot 34-multi-two 8
+key DPAD_DOWN DPAD_CENTER DPAD_RIGHT DPAD_DOWN DPAD_DOWN DPAD_CENTER
+shot 35-multi-three 12
+mem multi-three
+frames_reset; burst DPAD_UP DPAD_LEFT DPAD_RIGHT DPAD_DOWN DPAD_LEFT DPAD_RIGHT DPAD_UP DPAD_LEFT; frames multi-moving
+shot 36-multi-moved 2
+sleep 20
+mem multi-after-20s
+shot 37-multi-20s 1
+adb logcat -d | grep -E "OrbitMulti|MediaCodec.*(rror|xception)|FATAL|ANR" | tail -25
+key BACK
+shot 38-multi-closed 3
+mem multi-closed
 # Start again: the saved playlist and guide should come up in seconds.
 adb logcat -d > "$out/logcat-first-run.txt"
 adb shell am force-stop com.matrixstreams.player

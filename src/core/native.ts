@@ -19,6 +19,7 @@ export interface OrbitPlayerPlugin {
   setRect(o: { rect: NativeRect | null }): Promise<void>;
   /** Draw the preview above the app (Android). */
   setOnTop(o: { onTop: boolean }): Promise<void>;
+  multiInfo(): Promise<{ capacity: number }>;
   multiLoad(o: { slot: number; url: string; headers?: Record<string, string>; rect: NativeRect }): Promise<void>;
   multiRect(o: { slot: number; rect: NativeRect }): Promise<void>;
   multiAudio(o: { slot: number }): Promise<void>;

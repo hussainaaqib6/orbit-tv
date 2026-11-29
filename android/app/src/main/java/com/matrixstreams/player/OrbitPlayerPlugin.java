@@ -1176,6 +1176,14 @@ public class OrbitPlayerPlugin extends Plugin {
     /** For MultiScreen, which can't call the protected notifyListeners itself. */
     void emit(String event, JSObject data) { notifyListeners(event, data); }
 
+    /** How many screens this device can play at once. */
+    @PluginMethod
+    public void multiInfo(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("capacity", MultiScreen.capacity(getContext()));
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void multiLoad(PluginCall call) {
         int slot = call.getInt("slot", 0);
