@@ -73,6 +73,9 @@ export interface Settings {
   /** Multi-screen: layout (2, 3 or 4 screens) and the channel key in each screen ('' = empty). */
   multiLayout: number;
   multiChannels: string[];
+  /** The app's own VPN: WireGuard settings sent from the admin page ('' = none), and the viewer's switch. */
+  vpnConfig: string;
+  vpnOn: boolean;
   /** SHA-256 of the parental PIN ('' = no PIN). */
   pinHash: string;
   /** With a PIN: adult categories need it too. */
@@ -107,7 +110,7 @@ const DEFAULT_SETTINGS: Settings = {
   subSize: 100, subBackground: true, autoSubtitles: true, askBeforeExit: true, showNumbers: true, autoplayNext: true,
   miniPlayer: true, previewFollows: false, previewMuted: false, showFinishTime: true, recoveryDelay: 10, autoFailover: true,
   lastChannelButton: true, numbering: 'playlist', matchCards: 'classic', sportsMyChannels: false,
-  hiddenGroups: [], lockedGroups: [], groupOrder: {}, multiLayout: 4, multiChannels: [], pinHash: '', lockAdult: true, lockSettings: false,
+  hiddenGroups: [], lockedGroups: [], groupOrder: {}, multiLayout: 4, multiChannels: [], vpnConfig: '', vpnOn: true, pinHash: '', lockAdult: true, lockSettings: false,
   remoteMap: {}, menuOrder: [], menuHidden: [], theme: DEFAULT_THEME, themes: [],
   sortDefault: {}, sortByGroup: {}, vodView: {}, homeRows: [], rateThis: true, liveSubtitles: false,
 };

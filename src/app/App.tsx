@@ -9,6 +9,7 @@ import { applyTheme } from '../core/theme';
 import { focusScreen } from './Rail';
 import { checkForUpdate } from '../core/updates';
 import { checkRemoteSetup, fastCheck, reportIn } from '../services/remoteSetup';
+import { vpnInfo } from '../services/vpn';
 import { Sheets, Dialog, Toasts, confirmDialog } from '../ui/overlays';
 import { PinPad } from '../ui/pin';
 import { PlayerOverlay } from '../player/PlayerOverlay';
@@ -122,6 +123,12 @@ export function App() {
     const every = setInterval(() => reportIn('check-in'), 3 * 3600e3);
     return () => clearInterval(every);
   }, []);
+  const vpnState = vpnInfo.value.state;
+  useEffect(() => {
+    if (vpnState === 'connecting') return;
+    const t = setTimeout(() => reportIn('vpn ' + vpnState), 8000);
+    return () => clearTimeout(t);
+  }, [vpnState]);
   const sourcesKey = sources.value.map(s => `${s.id}:${s.loadedAt ?? 0}:${s.error ?? ''}:${s.enabled}`).join('|');
   useEffect(() => {
     const t = setTimeout(() => reportIn(sourcesKey ? 'loaded' : 'no login'), 20000);

@@ -49,6 +49,8 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
 import androidx.media3.ui.CaptionStyleCompat;
 import androidx.media3.ui.SubtitleView;
 
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -1162,6 +1164,61 @@ public class OrbitPlayerPlugin extends Plugin {
                 texture.setVisibility(View.GONE);
             }
         }
+    }
+
+    /* ------------------------------ VPN ------------------------------ */
+
+    private MatrixVpn vpn;
+
+    private MatrixVpn vpn() {
+        if (vpn == null) vpn = new MatrixVpn(getContext(), state -> notifyListeners("vpnState", state));
+        return vpn;
+    }
+
+    /** Asks the viewer once for permission to set up a VPN (Android's own prompt). */
+    @PluginMethod
+    public void vpnPrepare(PluginCall call) {
+        android.content.Intent intent = android.net.VpnService.prepare(getContext());
+        if (intent == null) {
+            JSObject o = new JSObject();
+            o.put("granted", true);
+            call.resolve(o);
+            return;
+        }
+        startActivityForResult(call, intent, "vpnPrepared");
+    }
+
+    @ActivityCallback
+    private void vpnPrepared(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject o = new JSObject();
+        o.put("granted", result.getResultCode() == android.app.Activity.RESULT_OK);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void vpnUp(PluginCall call) {
+        String cfg = call.getString("config");
+        if (cfg == null || cfg.trim().isEmpty()) { call.reject("No VPN settings"); return; }
+        if (android.net.VpnService.prepare(getContext()) != null) {
+            JSObject o = new JSObject();
+            o.put("state", "denied");
+            call.resolve(o);
+            return;
+        }
+        vpn().up(cfg, call::resolve);
+    }
+
+    @PluginMethod
+    public void vpnDown(PluginCall call) {
+        if (vpn == null) { JSObject o = new JSObject(); o.put("state", "off"); call.resolve(o); return; }
+        vpn.down(call::resolve);
+    }
+
+    @PluginMethod
+    public void vpnStatus(PluginCall call) {
+        if (vpn == null) { JSObject o = new JSObject(); o.put("state", "off"); call.resolve(o); return; }
+        call.resolve(vpn.info());
     }
 
     /* ------------------------------ multi-screen ------------------------------ */

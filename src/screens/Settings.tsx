@@ -18,6 +18,7 @@ import { requirePin, setNewPin } from '../ui/pin';
 import { RemoteButtons, Themes } from './SettingsMore';
 import { push } from '../nav/router';
 import { TvCode } from '../ui/TvCode';
+import { setVpnOn, vpnInfo, vpnLabel, vpnSupported } from '../services/vpn';
 import { checkForUpdate, installUpdate, myVersion, updateAvailable, updateStatus, updatesSupported } from '../core/updates';
 
 /** Sections, in a body each. */
@@ -139,6 +140,21 @@ function TextSetting({ label, value, onSave, type = 'text', hint, placeholder }:
   );
 }
 
+/** The provider's VPN for this TV (only when the provider has set one up). */
+function VpnSetting() {
+  if (!vpnSupported || !settings.value.vpnConfig) return null;
+  const on = settings.value.vpnOn;
+  const st = vpnInfo.value.state;
+  return (
+    <div class="stack" style={{ maxWidth: '46rem', marginBottom: '1.2rem' }}>
+      <button class={`toggle${on ? ' on' : ''}`} onClick={() => setVpnOn(!on)}>
+        <span>Private connection (VPN)<div class="muted" style={{ fontSize: '0.85rem' }}>{on ? vpnLabel(st) : 'Off: using the normal connection'}{on && st === 'connected' ? ' · only this app goes through it' : ''}</div></span>
+        <span class="gstate">{on ? 'On' : 'Off'}</span>
+      </button>
+    </div>
+  );
+}
+
 function Playlists() {
   const [editing, setEditing] = useState<Source | 'new' | null>(null);
   useEffect(() => { sources.value.forEach(s => { if (s.enabled) refreshConnections(s); }); }, []);
@@ -158,6 +174,7 @@ function Playlists() {
     <>
       <h2>Playlists</h2>
       <TvCode />
+      <VpnSetting />
       <div class="stack">
         {sources.value.map(s => (
           <div key={s.id} class="source-row" style={{ background: 'var(--deck)' }}>

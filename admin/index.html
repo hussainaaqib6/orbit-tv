@@ -67,6 +67,13 @@ input:focus, button:focus-visible { outline: 2px solid var(--red2); outline-offs
 .tv .btns { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
 .empty { color: var(--muted); padding: 20px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
 .note { color: var(--faint); font-size: 13px; margin-top: 16px; }
+.vpncard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.vpncard .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vpncard b { font-size: 16px; }
+.vpncard .m { color: var(--muted); font-size: 14px; }
+.vpncard code { display: block; margin: 10px 0; padding: 10px 12px; background: #000; border-radius: 8px; font-size: 14px; overflow-wrap: anywhere; color: #fff; }
+.vpnline { font-size: 13px; margin-top: 6px; color: var(--muted); }
+.vpnline.ok { color: var(--ok); } .vpnline.bad { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -89,6 +96,7 @@ input:focus, button:focus-visible { outline: 2px solid var(--red2); outline-offs
 
     <div id="tvsView">
       <div class="bar"><input type="text" id="find" placeholder="Search TVs, usernames, servers" aria-label="Search TVs"><span class="count" id="count"></span><button class="btn ghost" id="refresh" type="button">Refresh</button></div>
+      <div class="vpncard" id="vpnCard"></div>
       <div class="tvs" id="tvs"></div>
       <p class="note">TVs report in when the app starts, every 3 hours and after a change. The relay keeps reports for 12 hours, so this page remembers every TV it has seen, in this browser. A TV that has been off longer shows when it was last seen.</p>
     </div>
@@ -254,6 +262,11 @@ async function fetchReports() {
       if (m.event !== 'message') continue;
       last = m.id;
       const r = openReport(m.message);
+      if (r && r.kind === 'vpn-server') {
+        const cur = ls.get('m8kVpn', null);
+        if (!cur || (r.at || 0) >= (cur.at || 0)) ls.set('m8kVpn', r);
+        continue;
+      }
       if (!r || !codeOk(r.code || '')) continue;
       const t = tvs[r.code] || (tvs[r.code] = {});
       if (!t.report || (r.at || 0) >= (t.report.at || 0)) { t.report = r; t.seen = Math.max(t.seen || 0, r.at || m.time * 1000); }
@@ -289,6 +302,7 @@ function renderTvs() {
   const all = Object.entries(tvs).map(([code, t]) => ({ code, ...t }))
     .sort((a, b) => (b.seen || b.sent?.at || 0) - (a.seen || a.sent?.at || 0));
   const list = all.filter(t => !q || JSON.stringify([t.label, t.code, t.report?.sources, t.sent?.user, t.sent?.server, t.report?.device]).toLowerCase().includes(q));
+  renderVpn();
   $('count').textContent = all.length ? all.length + (all.length === 1 ? ' TV' : ' TVs') : '';
   $('tvs').innerHTML = list.length ? list.map(t => {
     const r = t.report, age = t.seen ? Date.now() - t.seen : Infinity;
@@ -318,6 +332,10 @@ $('tvs').addEventListener('click', async e => {
     box.replaceWith(input); input.focus(); input.select();
     const done = () => { t.label = input.value.trim(); saveTvs(); renderTvs(); };
     input.addEventListener('blur', done); input.addEventListener('keydown', ev => { if (ev.key === 'Enter') input.blur(); });
+  } else if (a === 'vpnon' || a === 'vpnoff') {
+    b.disabled = true; b.textContent = 'Sending…';
+    try { await vpnOrder(code, a === 'vpnon'); b.textContent = 'Sent: within 5 min'; }
+    catch (err) { b.textContent = err && err.message ? err.message : 'Could not send'; b.disabled = false; }
   } else if (a === 'out' || a === 'forget') {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = a === 'out' ? 'Tap again to sign out' : 'Tap again to forget'; return; }
     if (a === 'forget') { delete tvs[code]; saveTvs(); renderTvs(); return; }
@@ -326,6 +344,83 @@ $('tvs').addEventListener('click', async e => {
     catch { b.textContent = 'Could not send'; b.disabled = false; }
   }
 });
+
+/* ---------- VPN ---------- */
+// The server (admin/vpn.sh) reports its address, public key and key secret here. Each TV gets its own
+// key slot N; its private key is HMAC-SHA256(secret, "matrix8k-peer-N"), the same as on the server.
+const VPN_CMD = 'curl -sL hussainaaqib6.github.io/orbit-tv/vpn.sh | sudo bash';
+function vpnLine(t) {
+  const v = t.report && t.report.vpn;
+  if (!v) return '';
+  if (!v.configured) return '<div class="vpnline">VPN: not set up on this TV</div>';
+  if (!v.on) return '<div class="vpnline">VPN: switched off on the TV</div>';
+  const label = { connected: 'VPN: connected', connecting: 'VPN: connecting', unreachable: 'VPN: server not answering (TV using its normal connection)', lost: 'VPN: server stopped answering (TV using its normal connection)', denied: 'VPN: not allowed on the TV (customer pressed Cancel)', error: 'VPN: couldn\u2019t start', off: 'VPN: off' }[v.state] || 'VPN: ' + v.state;
+  return `<div class="vpnline ${v.state === 'connected' ? 'ok' : 'bad'}">${esc(label)}${v.address ? ' · ' + esc(v.address) : ''}</div>`;
+}
+function usedSlots() {
+  const used = new Set();
+  for (const t of Object.values(tvs)) {
+    if (t.vpnSlot) used.add(t.vpnSlot);
+    const a = t.report && t.report.vpn && t.report.vpn.address;
+    const m = a && /\.(\d+)\//.exec(a);
+    if (m) used.add(+m[1] - 1);
+  }
+  return used;
+}
+function slotFor(code) {
+  const srv = ls.get('m8kVpn', null), t = tvs[code] || (tvs[code] = {});
+  if (t.vpnSlot) return t.vpnSlot;
+  const used = usedSlots();
+  for (let n = 1; n <= (srv.slots || 250); n++) if (!used.has(n)) { t.vpnSlot = n; saveTvs(); return n; }
+  throw new Error('All VPN keys are in use');
+}
+async function vpnConfig(n) {
+  const srv = ls.get('m8kVpn', null);
+  const k = await crypto.subtle.importKey('raw', unb64(srv.seed), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const priv = b64(new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode('matrix8k-peer-' + n))));
+  return ['[Interface]', 'PrivateKey = ' + priv, `Address = ${srv.net || '10.66.66'}.${n + 1}/32`, 'DNS = ' + (srv.dns || '1.1.1.1'), '',
+    '[Peer]', 'PublicKey = ' + srv.serverPub, 'Endpoint = ' + srv.endpoint, 'AllowedIPs = 0.0.0.0/0', 'PersistentKeepalive = 25', ''].join('\n');
+}
+async function vpnOrder(code, on) {
+  if (!ls.get('m8kVpn', null)) throw new Error('No VPN server yet');
+  const config = on ? await vpnConfig(slotFor(code)) : null;
+  await sendOrder(code, { cmd: 'vpn', id: newId(), on, config });
+}
+function renderVpn() {
+  const srv = ls.get('m8kVpn', null), box = $('vpnCard');
+  if (!srv) {
+    box.innerHTML = `<div class="top"><b>VPN</b><span class="m">No VPN server yet.</span></div>
+      <div class="m" style="margin-top:6px">On a new Ubuntu server, open its console, log in and type:</div><code>${esc(VPN_CMD)}</code>
+      <div class="m">When it finishes, the server shows here within a minute (press Refresh).</div>`;
+    return;
+  }
+  const age = Date.now() - (srv.at || 0);
+  const tvsOn = Object.values(tvs).filter(t => t.report?.vpn?.configured && t.report.vpn.on).length;
+  const busy = srv.cpus ? Math.round(100 * (srv.load || 0) / srv.cpus) : 0;
+  box.innerHTML = `<div class="top"><span class="dot ${age < 90 * 60e3 ? 'on' : 'mid'}"></span><b>VPN server</b><span class="m">${esc(srv.endpoint)}</span><span class="seen" style="margin-left:auto;color:var(--muted);font-size:13px">${esc(ago(srv.at))}</span></div>
+    <div class="m" style="margin-top:4px">${srv.active ?? 0} TVs connected at last report · ${tvsOn} TVs set to use it · ${busy}% busy</div>
+    <div class="btns" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="vpnAllOn">Turn VPN on for all TVs</button><button class="btn ghost" id="vpnAllOff">Turn VPN off for all TVs</button></div>
+    <div class="m" id="vpnBulk" style="margin-top:6px"></div>`;
+  $('vpnAllOn').onclick = () => vpnAll(true);
+  $('vpnAllOff').onclick = () => vpnAll(false);
+}
+let bulkRunning = false;
+async function vpnAll(on) {
+  if (bulkRunning) return;
+  const codes = Object.keys(tvs).filter(c => tvs[c].report && tvs[c].report.vpn !== null && (!on || !(tvs[c].report.vpn?.configured && tvs[c].report.vpn.on)));
+  if (!codes.length) { $('vpnBulk').textContent = on ? 'Every TV that can use the VPN already has it on.' : 'No TVs to change.'; return; }
+  bulkRunning = true;
+  let done = 0, failed = 0;
+  for (const code of codes) {
+    $('vpnBulk').textContent = `Sending ${done + 1} of ${codes.length}…`;
+    try { await vpnOrder(code, on); } catch { failed++; }
+    done++;
+    // The relay allows bursts; slow down for big batches.
+    await new Promise(r => setTimeout(r, done > 40 ? 5000 : 400));
+  }
+  bulkRunning = false;
+  $('vpnBulk').textContent = `Sent to ${done - failed} TVs${failed ? `, ${failed} failed (try again)` : ''}. TVs switch within 5 minutes while the app is open.`;
+}
 
 /* ---------- send a login ---------- */
 function tab(name) {

@@ -22,10 +22,11 @@ import { OrbitPlayer } from '../core/native';
 import { PLATFORM } from '../core/platform';
 import { store } from '../core/storage';
 import { request } from '../core/http';
-import { addSource, updateSource, removeSource, reload, sources } from '../sources/library';
+import { addSource, updateSource, removeSource, reload, settings, sources } from '../sources/library';
 import { withStartup } from '../sources/loadState';
 import { sourceFromPhone } from '../screens/PairingPanel';
 import { toast } from '../ui/overlays';
+import { setVpnFromProvider, vpnInfo, vpnSupported } from './vpn';
 
 const RELAY: string = import.meta.env.VITE_RELAY || 'https://ntfy.sh/';
 /** The admin password's public keys (made from the password; the password itself is not in the app). */
@@ -89,7 +90,7 @@ function verified(code: string, m: Signed | null): Login | null {
   } catch { return null; }
 }
 
-interface Login { cmd?: 'login' | 'remove'; code?: string; at?: number; type?: string; name?: string; server?: string; user?: string; pass?: string; url?: string; portal?: string; mac?: string; epgUrl?: string; replace?: boolean; id?: string }
+interface Login { cmd?: 'login' | 'remove' | 'vpn'; on?: boolean; config?: string | null; code?: string; at?: number; type?: string; name?: string; server?: string; user?: string; pass?: string; url?: string; portal?: string; mac?: string; epgUrl?: string; replace?: boolean; id?: string }
 
 let busy = false;
 /** Looks in this TV's mailbox for a login from the provider and sets it up. */
@@ -110,6 +111,7 @@ export async function checkRemoteSetup(): Promise<void> {
       const login = verified(code, await open<Signed>(code, m.message));
       if (!login) { console.info('[orbit] remote set-up: ignored a message that is not signed by the provider'); continue; }
       if (login.cmd === 'remove') await signOut(login, replies, code);
+      else if (login.cmd === 'vpn') await applyVpn(login, replies, code);
       else await apply(login, replies, code);
     }
   } catch (e) {
@@ -166,7 +168,9 @@ export async function reportIn(why = 'check-in'): Promise<void> {
       name: s.name, type: s.type, server: s.server, user: s.user, pass: s.pass, url: s.url, portal: s.portal, mac: s.mac, epgUrl: s.epgUrl,
       enabled: s.enabled, expires: s.expires || 0, error: s.error || '', counts: s.counts,
     }));
-    const body = { code: tvCode.value, sources: list, app: app ? `${app.versionName} (${app.versionCode})` : '', device: model(), why };
+    const v = vpnInfo.value;
+    const vpn = vpnSupported ? { configured: !!settings.value.vpnConfig, on: settings.value.vpnOn, state: v.state, address: v.address || '' } : null;
+    const body = { code: tvCode.value, sources: list, vpn, app: app ? `${app.versionName} (${app.versionCode})` : '', device: model(), why };
     const key = JSON.stringify(body);
     if (key === lastReport && Date.now() - store.get<number>('reportedAt', 0) < 3600e3) return;
     // Sealed box: a one-off key pair, so only the admin key can open it.
@@ -181,6 +185,16 @@ export async function reportIn(why = 'check-in'): Promise<void> {
   } catch (e) {
     console.info('[orbit] report-in failed', e instanceof Error ? e.message : e);
   }
+}
+
+/** The provider turned this TV's VPN on or off, or sent it new VPN settings. */
+async function applyVpn(login: Login, replies: string, code: string) {
+  if (!vpnSupported) { await reply(replies, code, { id: login.id, ok: false, error: 'This device can’t use the VPN (Android and Fire TV only).' }); return; }
+  if (login.on && login.config) toast('Your provider is turning on a private connection. If asked, press OK to allow it.');
+  const r = await setVpnFromProvider(login.config ?? null, !!login.on && !!login.config);
+  const ok = login.on ? r.state === 'connected' : r.state === 'off';
+  await reply(replies, code, { id: login.id, ok, error: ok ? '' : r.error || r.state, vpn: r.state, at: Date.now() });
+  reportIn('vpn changed');
 }
 
 /** The provider signed this TV out: remove its logins (the sign-in screen shows again). */

@@ -20,6 +20,10 @@ export interface OrbitPlayerPlugin {
   /** Draw the preview above the app (Android). */
   setOnTop(o: { onTop: boolean }): Promise<void>;
   multiInfo(): Promise<{ capacity: number }>;
+  vpnPrepare(): Promise<{ granted: boolean }>;
+  vpnUp(o: { config: string }): Promise<VpnInfo>;
+  vpnDown(): Promise<VpnInfo>;
+  vpnStatus(): Promise<VpnInfo>;
   multiLoad(o: { slot: number; url: string; headers?: Record<string, string>; rect: NativeRect }): Promise<void>;
   multiRect(o: { slot: number; rect: NativeRect }): Promise<void>;
   multiAudio(o: { slot: number }): Promise<void>;
@@ -54,8 +58,11 @@ export interface OrbitPlayerPlugin {
   addListener(ev: 'tracks', fn: (e: { tracks: NativeTrack[] }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'cues', fn: (e: { text: string }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'error', fn: (e: { message: string; code: string; http?: number }) => void): Promise<PluginListenerHandle>;
+  addListener(ev: 'vpnState', fn: (e: VpnInfo) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'multiState', fn: (e: { slot: number; state: string; message?: string }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'videoSize', fn: (e: { width: number; height: number }) => void): Promise<PluginListenerHandle>;
 }
 
 export const OrbitPlayer = registerPlugin<OrbitPlayerPlugin>('OrbitPlayer');
+
+export interface VpnInfo { state: string; error?: string; address?: string; rx?: number; tx?: number; handshakeAgeMs?: number }

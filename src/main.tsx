@@ -6,6 +6,7 @@ import { App } from './app/App';
 import { store } from './core/storage';
 import { start, sources } from './sources/library';
 import { withStartup } from './sources/loadState';
+import { startVpn } from './services/vpn';
 
 /** Older TV WebViews (before Chromium 84) ignore `gap` in flex rows; switch on the margin fallbacks. */
 function detectFlexGap() {
@@ -22,6 +23,8 @@ async function boot() {
   detectFlexGap();
   await store.restore();
   render(<App />, document.getElementById('app')!);
+  // The provider's VPN, if set: connect before loading so the playlist comes through it.
+  await startVpn();
   if (sources.value.length) {
     // After start-up, quietly check favourite series for new episodes.
     withStartup(start).then(() => setTimeout(() => import('./services/newEpisodes').then(m => m.checkNewEpisodes()), 20000));
