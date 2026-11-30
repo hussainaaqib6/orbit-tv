@@ -18,6 +18,21 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'rating', label: 'Rating' }, { id: 'year', label: 'Release year' }, { id: 'watched', label: 'Recently watched' }, { id: 'playlist-az', label: 'Playlist, then A–Z' },
 ];
 type View = 'grid' | 'list' | 'compact';
+
+/**
+ * The first film or series on screen, in whichever view is showing: the first poster of the grid, or
+ * the first visible row of the detailed or compact list (list rows have no data-cell, which is why
+ * Right from the categories used to go nowhere in the list views).
+ */
+function firstItem(root: HTMLElement): HTMLElement | null {
+  const cell = root.querySelector<HTMLElement>('[data-cell="0"] > *');
+  if (cell) return cell;
+  const wrap = root.querySelector<HTMLElement>('.grid-wrap.vlist');
+  if (!wrap) return null;
+  const top = wrap.getBoundingClientRect().top;
+  const rows = [...wrap.querySelectorAll<HTMLElement>('[data-index]')].sort((a, b) => +a.dataset.index! - +b.dataset.index!);
+  return rows.find(r => r.getBoundingClientRect().bottom > top + 4) ?? rows[0] ?? null;
+}
 const VIEWS: { id: View; label: string }[] = [{ id: 'grid', label: 'Posters' }, { id: 'list', label: 'Detailed list' }, { id: 'compact', label: 'Compact list' }];
 
 /** Sorts films or series. `lastSeen` maps key -> when it was last watched. */
@@ -70,7 +85,7 @@ export function Vod({ kind }: { kind: 'movies' | 'series' }) {
     const g = pendingGroup.current;
     pendingGroup.current = null;
     if (g !== null) setGroup(g);
-    requestAnimationFrame(() => requestAnimationFrame(() => focusEl(screen.current!.querySelector<HTMLElement>('[data-cell="0"] > *'))));
+    requestAnimationFrame(() => requestAnimationFrame(() => focusEl(firstItem(screen.current!))));
     return true;
   }), []);
 
@@ -128,7 +143,7 @@ export function Vod({ kind }: { kind: 'movies' | 'series' }) {
         pendingGroup.current = key;
         catTimer.current = window.setTimeout(() => { pendingGroup.current = null; setGroup(key); }, 400);
       }}
-      onClick={() => { clearTimeout(catTimer.current); pendingGroup.current = null; search.clear(); setGroup(key); requestAnimationFrame(() => focusEl(screen.current!.querySelector<HTMLElement>('[data-cell="0"] > *'))); }}>
+      onClick={() => { clearTimeout(catTimer.current); pendingGroup.current = null; search.clear(); setGroup(key); requestAnimationFrame(() => focusEl(firstItem(screen.current!))); }}>
       <span class="clip">{label}</span><span class="n">{n}</span>
     </button>
   );
