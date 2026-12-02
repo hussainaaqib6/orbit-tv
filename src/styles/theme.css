@@ -256,7 +256,19 @@ body:not(.video-preview) .preview-video { background: #000; }
 .facts .star { color: #ffd166; }
 .detail .plot { color: #d2d5e6; margin-bottom: 1.5rem; max-width: 42rem; font-weight: 500; }
 .detail .cast { color: var(--faint); margin: -0.7rem 0 1.5rem; font-weight: 500; }
-.seasons { margin-top: 2.2rem; }
+.seasons { margin-top: 2.2rem; display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.season-list { display: flex; flex-direction: column; gap: 0.25rem; position: sticky; top: 1rem; }
+.sbtn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 0.65rem 0.9rem; border-radius: var(--r-m); text-align: left; color: var(--muted); }
+.sbtn span { font-weight: 750; font-size: 1.05rem; }
+.sbtn small { font-size: 0.8rem; color: var(--faint); font-weight: 600; }
+.sbtn.on { color: #fff; background: var(--bg-3); box-shadow: inset 0.22rem 0 0 var(--blue); }
+.sbtn:focus { background: var(--grad); color: var(--on-accent); box-shadow: var(--ring); }
+.sbtn:focus small { color: var(--on-accent); }
+.ep-list { min-width: 0; }
+@media (max-height: 500px) {
+  .seasons { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; margin-top: 1.2rem; }
+  .sbtn { padding: 0.5rem 0.7rem; }
+}
 .ep { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.2rem; align-items: center; width: 100%; padding: 0.55rem; border-radius: var(--r-m); margin-bottom: 0.3rem; }
 .ep .still { height: 0; padding-bottom: 56.25%; border-radius: var(--r-s); overflow: hidden; background: var(--bg-3); position: relative; }
 .ep .t { font-weight: 750; }

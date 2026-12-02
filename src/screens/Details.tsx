@@ -94,29 +94,37 @@ export function ShowDetail({ itemKey }: { itemKey: string }) {
   const [err, setErr] = useState('');
   const [season, setSeason] = useState<number | null>(null);
   const seasonsBox = useRef<HTMLDivElement>(null);
-  // Season buttons can wrap onto two rows. Moving Down from "Season 1" used to land on the button
-  // below it ("Season 7"), and as a season is picked when its button is highlighted, the episodes
-  // switched to that season. So: Left/Right go through the seasons in order, Down goes to the
-  // episodes of the season shown, and Up from the first episode comes back to that season's button.
+  // Seasons and episodes as on Netflix: the seasons in a column on the left (Up/Down picks one),
+  // that season's episodes on the right. Right goes into the episodes, Left comes back to the season.
   useEffect(() => {
     const box = seasonsBox.current;
     if (!box) return;
-    return onAction(box, a => {
+    // Down from Play / Favourite: to the season shown (not whichever season sits below).
+    const head = box.closest('.detail')?.querySelector<HTMLElement>('.row');
+    const offHead = head ? onAction(head, a => {
+      if (a !== 'down') return;
+      focusEl(box.querySelector<HTMLElement>('.sbtn.on'));
+      return true;
+    }) : () => {};
+    const off = onAction(box, a => {
       const el = document.activeElement as HTMLElement | null;
       if (!el) return;
-      if (el.classList.contains('chip')) {
-        if (a === 'right' || a === 'left') {
-          const next = (a === 'right' ? el.nextElementSibling : el.previousElementSibling) as HTMLElement | null;
+      const playBtn = () => document.querySelector<HTMLElement>('.detail .row .btn');
+      if (el.classList.contains('sbtn')) {
+        if (a === 'down' || a === 'up') {
+          const next = (a === 'down' ? el.nextElementSibling : el.previousElementSibling) as HTMLElement | null;
           if (next) focusEl(next);
+          else if (a === 'up') focusEl(playBtn());
           return true;
         }
-        if (a === 'down') { focusEl(box.querySelector<HTMLElement>('.ep')); return true; }
-        if (a === 'up') { focusEl(document.querySelector<HTMLElement>('.detail .row .btn')); return true; }
-      } else if (el.classList.contains('ep') && a === 'up' && el === box.querySelector('.ep')) {
-        focusEl(box.querySelector<HTMLElement>('.chip.on'));
-        return true;
+        if (a === 'right') { focusEl(box.querySelector<HTMLElement>('.ep.next') ?? box.querySelector<HTMLElement>('.ep')); return true; }
+        if (a === 'left') return true;
+      } else if (el.classList.contains('ep')) {
+        if (a === 'left') { focusEl(box.querySelector<HTMLElement>('.sbtn.on')); return true; }
+        if (a === 'up' && el === box.querySelector('.ep')) { focusEl(playBtn()); return true; }
       }
     });
+    return () => { off(); offHead(); };
   }, [seasons]);
 
   useEffect(() => {
@@ -166,13 +174,18 @@ export function ShowDetail({ itemKey }: { itemKey: string }) {
 
             {seasonNums.length > 0 && (
               <div class="seasons" ref={seasonsBox}>
-                <div class="choice" style={{ marginBottom: '1rem' }} data-nav-group>
-                  {seasonNums.map(n => <button key={n} class={`chip${n === shown ? ' on' : ''}`} onClick={() => setSeason(n)} onFocus={() => setSeason(n)}>Season {n}</button>)}
+                <div class="season-list" data-nav-group>
+                  {seasonNums.map(n => (
+                    <button key={n} class={`sbtn${n === shown ? ' on' : ''}`} onClick={() => setSeason(n)} onFocus={() => setSeason(n)}>
+                      <span>Season {n}</span><small>{seasons![n]?.length ?? 0} episodes</small>
+                    </button>
+                  ))}
                 </div>
+                <div class="ep-list" data-nav-group>
                 {(seasons![shown] ?? []).map(e => {
                   const r = resume.value[e.key];
                   return (
-                    <button key={e.key} class="ep" onClick={() => playEp(e)}>
+                    <button key={e.key} class={`ep${e.key === nextEp?.key ? ' next' : ''}`} onClick={() => playEp(e)}>
                       <div class="still">
                         <Img src={e.still || s.poster} alt={e.title} />
                         {r && <div class="progress"><i style={{ width: `${(r.position / r.duration) * 100}%` }} /></div>}
@@ -185,6 +198,7 @@ export function ShowDetail({ itemKey }: { itemKey: string }) {
                     </button>
                   );
                 })}
+                </div>
               </div>
             )}
           </div>
