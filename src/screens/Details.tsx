@@ -1,5 +1,7 @@
 // Film and series pages: artwork, plot, play/resume, and for series the seasons and episodes.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { onAction } from '../nav/keys';
+import { focusEl } from '../nav/focus';
 import { itemIndex, resume, watched, isFavourite, toggleFavourite, sourceById, favourites } from '../sources/library';
 import type { Episode, Movie, Series } from '../sources/types';
 import { loadXtreamMovieInfo, loadXtreamSeriesInfo } from '../sources/xtream';
@@ -91,6 +93,31 @@ export function ShowDetail({ itemKey }: { itemKey: string }) {
   const [tmdb, setTmdb] = useState<TmdbInfo | null>(null);
   const [err, setErr] = useState('');
   const [season, setSeason] = useState<number | null>(null);
+  const seasonsBox = useRef<HTMLDivElement>(null);
+  // Season buttons can wrap onto two rows. Moving Down from "Season 1" used to land on the button
+  // below it ("Season 7"), and as a season is picked when its button is highlighted, the episodes
+  // switched to that season. So: Left/Right go through the seasons in order, Down goes to the
+  // episodes of the season shown, and Up from the first episode comes back to that season's button.
+  useEffect(() => {
+    const box = seasonsBox.current;
+    if (!box) return;
+    return onAction(box, a => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el) return;
+      if (el.classList.contains('chip')) {
+        if (a === 'right' || a === 'left') {
+          const next = (a === 'right' ? el.nextElementSibling : el.previousElementSibling) as HTMLElement | null;
+          if (next) focusEl(next);
+          return true;
+        }
+        if (a === 'down') { focusEl(box.querySelector<HTMLElement>('.ep')); return true; }
+        if (a === 'up') { focusEl(document.querySelector<HTMLElement>('.detail .row .btn')); return true; }
+      } else if (el.classList.contains('ep') && a === 'up' && el === box.querySelector('.ep')) {
+        focusEl(box.querySelector<HTMLElement>('.chip.on'));
+        return true;
+      }
+    });
+  }, [seasons]);
 
   useEffect(() => {
     if (!s) return;
@@ -138,7 +165,7 @@ export function ShowDetail({ itemKey }: { itemKey: string }) {
             {err && <p class="error-text" style={{ marginTop: '1rem' }}>{err}</p>}
 
             {seasonNums.length > 0 && (
-              <div class="seasons">
+              <div class="seasons" ref={seasonsBox}>
                 <div class="choice" style={{ marginBottom: '1rem' }} data-nav-group>
                   {seasonNums.map(n => <button key={n} class={`chip${n === shown ? ' on' : ''}`} onClick={() => setSeason(n)} onFocus={() => setSeason(n)}>Season {n}</button>)}
                 </div>
