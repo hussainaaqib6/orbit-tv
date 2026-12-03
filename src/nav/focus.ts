@@ -81,7 +81,39 @@ export function focusEl(el: HTMLElement | null | undefined, scroll = true) {
   if (!el) return;
   el.focus({ preventScroll: true });
   if (scroll) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  revealEdges(el);
   rememberInGroup(el);
+}
+
+/** On the first thing you can select in a scrolling area, scroll that area right back to the top, so the
+ *  titles and headings above it show again (and to the very bottom on the last thing). Scrolling only far
+ *  enough to show the selected item would leave the top of the page cut off. */
+function revealEdges(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  for (let box = el.parentElement; box; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight + 1) continue;
+    const oy = getComputedStyle(box).overflowY;
+    const isDoc = box === document.scrollingElement;
+    if (!isDoc && oy !== 'auto' && oy !== 'scroll') continue;
+    // Only worth checking near the top or bottom of the visible part (keeps each key press cheap).
+    const b = isDoc ? { top: 0, bottom: innerHeight } : box.getBoundingClientRect();
+    const half = (b.bottom - b.top) / 2;
+    const up = box.scrollTop > 0 && r.top - b.top < half, down = box.scrollTop + box.clientHeight < box.scrollHeight - 1 && b.bottom - r.bottom < half;
+    if (!up && !down) continue;
+    let above = false, below = false;
+    for (const o of box.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+      if (o === el || o.hasAttribute('data-nofocus') || o.contains(el) || el.contains(o)) continue;
+      const q = o.getBoundingClientRect();
+      if (q.width < 1 || q.height < 1) continue;
+      if (q.bottom <= r.top + 2) above = true;
+      if (q.top >= r.bottom - 2) below = true;
+      if (above && below) break;
+    }
+    // A virtual list draws only the rows in view; its own data says whether more lie beyond them.
+    const idx = Number(el.closest<HTMLElement>('[data-index]')?.dataset.index ?? el.closest<HTMLElement>('[data-cell]')?.dataset.cell ?? NaN);
+    if (up && !above && !(idx > 0 && box.contains(el.closest('[data-index],[data-cell]')))) box.scrollTop = 0;
+    else if (down && !below && !box.querySelector('[data-index],[data-cell]')) box.scrollTop = box.scrollHeight;
+  }
 }
 
 export function focusFirst(root: Element = activeRoot()) {
