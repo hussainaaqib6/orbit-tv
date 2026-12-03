@@ -1,0 +1,13 @@
+name: probe
+on:
+  push:
+    branches: [probe-cricket2]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for d in 20261202 20261203 20261205; do
+            curl -s "https://site.web.api.espn.com/apis/site/v2/sports/cricket/scorepanel?dates=$d" | gzip -9 | base64 -w0 > $d.b64
+            echo "DATA $d $(cat $d.b64)"
+          done
