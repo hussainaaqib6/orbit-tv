@@ -1,0 +1,416 @@
+--------- beginning of main
+12-03 11:38:52.506  1656  8851 I Vision  : Requesting optional module download of ocr.
+12-03 11:38:52.506  1656  8851 I Vision  : Checking for download completion for 474826 -- ocr
+12-03 11:38:53.483   493  1487 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-03 11:38:54.281   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:38:54.283  8854  8854 I Gralloc4: mapper 4.x is not supported
+12-03 11:38:54.286  8854  8854 D HostConnection: createUnique: call
+12-03 11:38:54.287  8854  8854 D HostConnection: HostConnection::get() New Host Connection established 0x740649817ed0, tid 8854
+12-03 11:38:54.299  8854  8854 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+--------- beginning of kernel
+12-03 11:38:55.318     0     0 D logd    : logdr: UID=2000 GID=2000 PID=8861 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+--------- beginning of system
+12-03 11:38:55.314   493  1487 I ActivityManager: Force stopping com.matrixstreams.player appid=10167 user=0: from pid 8867
+12-03 11:38:55.314   493  1487 I ActivityManager: Killing 3259:com.matrixstreams.player/u0a167 (adj 0): stop com.matrixstreams.player due to from pid 8867
+12-03 11:38:55.317   493  1487 W ActivityTaskManager: Force removing ActivityRecord{713b05d u0 com.matrixstreams.player/.MainActivity t9 f}}: app died, no saved state
+12-03 11:38:55.324   320   388 W EmuHWC2 : No layers, exit, buffer 0x0
+12-03 11:38:55.336   444  8848 D BufferPoolAccessor2.0: bufferpool2 0x76d6cc0f2758 : 0(0 size) total buffers - 0(0 size) used buffers - 1048/1053 (recycle/alloc) - 10/1052 (fetch/transfer)
+12-03 11:38:55.336   444  8848 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x76d6cc0f2758 cached: 0/0M, 0/0% in use; allocs: 1053, 100% recycled; transfers: 1052, 99% unfetched
+12-03 11:38:55.336   493  1808 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ], android.os.BinderProxy@e1c9f38)
+12-03 11:38:55.337   493  1808 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ], android.os.BinderProxy@8030b11)
+12-03 11:38:55.339   493   643 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ] (release request)
+12-03 11:38:55.526     0     0 I binder  : undelivered transaction 582037, process died.
+12-03 11:38:55.341   320   388 W EmuHWC2 : No layers, exit, buffer 0x0
+12-03 11:38:55.342   712   712 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-03 11:38:55.342  1044  1044 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-03 11:38:55.342  1044  1044 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-03 11:38:55.343   712   712 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@a687a9f mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-03 11:38:55.343   286   286 I Zygote  : Process 3259 exited due to signal 9 (Killed)
+12-03 11:38:55.354   493  1487 I ActivityManager: Killing 3329:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i0 (adj 0): isolated not needed
+12-03 11:38:55.357   320   388 W EmuHWC2 : No layers, exit, buffer 0x0
+12-03 11:38:55.360   493   534 I libprocessgroup: Successfully killed process cgroup uid 10167 pid 3259 in 43ms
+12-03 11:38:55.360   493   534 I libprocessgroup: Successfully killed process cgroup uid 99000 pid 3329 in 0ms
+12-03 11:38:55.361   493   526 W ActivityManager: setHasOverlayUi called on unknown pid: 3259
+12-03 11:38:55.363  1044  1044 D CarrierSvcBindHelper: No carrier app for: 0
+12-03 11:38:55.364  8867  8869 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-03 11:38:55.367   493   970 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-03 11:38:55.367   493   970 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-03 11:38:55.369   493  1487 D WindowManager: relayoutVisibleWindow: Window{5c45349 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity EXITING} mAnimatingExit=true, mRemoveOnExit=false, mDestroying=false
+12-03 11:38:55.373   320   388 W EmuHWC2 : No layers, exit, buffer 0x0
+12-03 11:38:55.384   887   887 I Zygote  : Process 3329 exited cleanly (0)
+12-03 11:38:55.388   493   538 D KernelCpuUidUserSysTimeReader: Removing uids 1037-1037
+12-03 11:38:55.390   320   388 W EmuHWC2 : No layers, exit, buffer 0x0
+12-03 11:38:55.389   493   538 D KernelCpuUidUserSysTimeReader: Removing uids 1037-1037
+12-03 11:38:55.534   493  1491 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.matrixstreams.player/.MainActivity} from uid 2000
+12-03 11:38:55.407   320   388 I chatty  : uid=1000(system) HwBinder:320_2 identical 1 line
+12-03 11:38:55.423   320   388 W EmuHWC2 : No layers, exit, buffer 0x0
+12-03 11:38:55.539   493   526 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-03 11:38:55.564  8876  8879 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-03 11:38:55.565   493   526 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10167; state: DISABLED
+12-03 11:38:55.571   493   533 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10167; state: ENABLED
+12-03 11:38:55.572   493   526 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-03 11:38:55.598   286   286 D Zygote  : Forked child process 8881
+12-03 11:38:55.598   493   533 I ActivityManager: Start proc 8881:com.matrixstreams.player/u0a167 for pre-top-activity {com.matrixstreams.player/com.matrixstreams.player.MainActivity}
+12-03 11:38:55.615  8881  8881 I xstreams.playe: Late-enabling -Xcheck:jni
+12-03 11:38:55.639   493   533 W ActivityManager: Slow operation: 75ms so far, now at startProcess: done updating pids map
+12-03 11:38:55.642  8881  8881 I xstreams.playe: Unquickening 12 vdex files!
+12-03 11:38:55.643  8881  8881 W xstreams.playe: Unexpected CPU variant for X86 using defaults: x86_64
+12-03 11:38:55.646   418   418 I perfetto: ing_service_impl.cc:758 Configured tracing session 6, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-03 11:38:55.648   417   417 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=6)
+12-03 11:38:55.656   399   408 I adbd    : jdwp connection from 8881
+12-03 11:38:55.679   417   417 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-03 11:38:55.867     0     0 W perfetto: enabled ftrace
+12-03 11:38:55.700  8881  8881 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: true
+12-03 11:38:55.700  8881  8881 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: true
+12-03 11:38:55.717  8881  8881 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-03 11:38:55.729  8881  8881 W xstreams.playe: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-03 11:38:55.735  8881  8881 I WebViewFactory: Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+12-03 11:38:55.737  8881  8881 I xstreams.playe: The ClassLoaderContext is a special shared library.
+12-03 11:38:55.737  8881  8881 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-03 11:38:55.743  8881  8881 I xstreams.playe: The ClassLoaderContext is a special shared library.
+12-03 11:38:55.744  8881  8881 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-03 11:38:55.762  1700  2106 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-03 11:38:55.768  1700  2131 W LocationOracle: No location history returned by ContextManager
+12-03 11:38:55.793  8881  8907 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-03 11:38:55.799  8881  8907 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-03 11:38:55.802  8881  8907 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-03 11:38:55.807  8881  8881 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-03 11:38:55.812  8881  8881 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-03 11:38:55.835  8881  8881 I TetheringManager: registerTetheringEventCallback:com.matrixstreams.player
+12-03 11:38:55.842  8881  8881 I cr_VariationsUtils: Loaded seed with age 436s
+12-03 11:38:55.855   493  1487 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10167; state: DISABLED
+12-03 11:38:55.855   493   533 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10167; state: ENABLED
+12-03 11:38:55.871   887   887 D Zygote  : Forked child process 8915
+12-03 11:38:55.872   493   533 I ActivityManager: Start proc 8915:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.matrixstreams.player/org.chromium.content.app.SandboxedProcessService0:0}
+12-03 11:38:55.886   493  1487 D CompatibilityChangeReporter: Compat change id reported: 136274596; UID 10167; state: ENABLED
+12-03 11:38:55.949  1700  1700 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-03 11:38:55.959  1700  2106 I TngMinusOneSync: Syncing TNG:-1
+12-03 11:38:55.964  1700  2105 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-03 11:38:55.976   493  1810 D ConnectivityService: requestNetwork for uid/pid:10167/8881 NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ]
+12-03 11:38:55.977   493   643 D ConnectivityService: NetReassign [40 : null → 100]
+12-03 11:38:55.978   493   643 D ConnectivityService: NetReassign [no changes]
+12-03 11:38:55.978  1044  1044 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ] with score 60 and providerId 3
+12-03 11:38:55.981   493   636 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ] with score 60 and providerId 3
+12-03 11:38:55.981   493   636 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.matrixstreams.player] ] with score 60 and providerId 3
+12-03 11:38:55.985   712   712 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-03 11:38:55.985  1044  1044 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-03 11:38:55.985  1044  1044 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-03 11:38:55.986   712   712 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@c929e4a mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-03 11:38:55.991  8881  8881 D Capacitor: Starting BridgeActivity
+12-03 11:38:55.998  8881  8881 D Capacitor: Registering plugin instance: CapacitorCookies
+12-03 11:38:56.000  8881  8881 D Capacitor: Registering plugin instance: WebView
+12-03 11:38:56.001  8881  8881 D Capacitor: Registering plugin instance: CapacitorHttp
+12-03 11:38:56.001  8881  8881 D Capacitor: Registering plugin instance: SystemBars
+12-03 11:38:56.002  8881  8881 D Capacitor: Registering plugin instance: OrbitPlayer
+12-03 11:38:56.013  8881  8881 D Capacitor: Registering plugin instance: KeepAwake
+12-03 11:38:56.014  8881  8881 D Capacitor: Registering plugin instance: Preferences
+12-03 11:38:56.015  8881  8881 D Capacitor: Registering plugin instance: ScreenOrientation
+12-03 11:38:56.016  8881  8881 D Capacitor: Registering plugin instance: StatusBar
+12-03 11:38:56.018  8881  8881 V Capacitor/StatusBarPlugin: Notifying listeners for event statusBarOverlayChanged
+12-03 11:38:56.018  8881  8881 D Capacitor/StatusBarPlugin: No listeners found for event statusBarOverlayChanged
+12-03 11:38:56.019  8881  8881 V Capacitor/StatusBarPlugin: Notifying listeners for event statusBarOverlayChanged
+12-03 11:38:56.019  8881  8881 D Capacitor/StatusBarPlugin: No listeners found for event statusBarOverlayChanged
+12-03 11:38:56.029  8881  8881 W Capacitor: Unable to read file at path public/plugins
+12-03 11:38:56.030  8881  8881 D Capacitor: Loading app at http://localhost
+12-03 11:38:56.056  8881  8927 W xstreams.playe: Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (greylist, reflection, allowed)
+12-03 11:38:56.060  8881  8927 W cr_media: Requires BLUETOOTH permission
+12-03 11:38:56.077  8881  8881 D Capacitor: App started
+12-03 11:38:56.080  8881  8941 D HostConnection: HostConnection::get() New Host Connection established 0x7d63a061a650, tid 8941
+12-03 11:38:56.080  8881  8881 D Capacitor: App resumed
+12-03 11:38:56.082  8881  8941 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:38:56.084   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-03 11:38:56.085  8881  8941 D EGL_emulation: eglCreateContext: 0x7d6390672180: maj 3 min 0 rcv 3
+12-03 11:38:56.085  8881  8941 D EGL_emulation: eglMakeCurrent: 0x7d6390672180: ver 3 0 (tinfo 0x7d633069adb0) (first time)
+12-03 11:38:56.088  8915  8915 W ocessService0:: Unexpected CPU variant for X86 using defaults: x86_64
+12-03 11:38:56.095  8881  8930 D Capacitor: Handling local request: http://localhost/
+12-03 11:38:56.119  8881  8941 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-03 11:38:56.124  8881  8905 D HostConnection: HostConnection::get() New Host Connection established 0x7d63a0619750, tid 8905
+12-03 11:38:56.127  8881  8941 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-03 11:38:56.134  8881  8905 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:38:56.152  8881  8905 D EGL_emulation: eglCreateContext: 0x7d639067dd30: maj 3 min 0 rcv 3
+12-03 11:38:56.162   444   873 D BufferPoolAccessor2.0: evictor expired: 4, evicted: 0
+12-03 11:38:56.162  8881  8905 D EGL_emulation: eglMakeCurrent: 0x7d639067dd30: ver 3 0 (tinfo 0x7d63306dabf0) (first time)
+12-03 11:38:56.208   399   408 I adbd    : jdwp connection from 8915
+12-03 11:38:56.217   493  1487 D CompatibilityChangeReporter: Compat change id reported: 136274596; UID 10167; state: ENABLED
+12-03 11:38:56.316  8915  8915 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-03 11:38:56.317  8915  8915 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-03 11:38:56.326  8881  8941 D EGL_emulation: eglCreateContext: 0x7d6390674280: maj 3 min 0 rcv 3
+12-03 11:38:56.342   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:38:56.345  8881  8905 I Gralloc4: mapper 4.x is not supported
+12-03 11:38:56.346  8881  8905 D HostConnection: createUnique: call
+12-03 11:38:56.346  8881  8905 D HostConnection: HostConnection::get() New Host Connection established 0x7d63a0619b10, tid 8905
+12-03 11:38:56.359  8881  8905 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:38:56.362  8915  8915 I cr_ChildProcessService: Creating new ChildProcessService pid=8915
+12-03 11:38:56.416  8915  8958 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+12-03 11:38:56.416  8915  8958 I cr_CachingUmaRecorder: Flushed 1 samples from 1 histograms.
+12-03 11:38:56.544  8881  8905 I OpenGLRenderer: Davey! duration=820ms; Flags=1, IntendedVsync=468043120544, Vsync=468409787196, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=468415308342, AnimationStart=468415310265, PerformTraversalsStart=468415416194, DrawStart=468679863898, SyncQueued=468682842346, SyncStart=468683448973, IssueDrawCommandsStart=468683514521, SwapBuffers=468789571668, FrameCompleted=468864283634, DequeueBufferDuration=1169184, QueueBufferDuration=367091, GpuCompleted=0, 
+12-03 11:38:56.595   493   531 D ArtManagerInternalImpl: /data/misc/iorapd/com.matrixstreams.player/61/com.matrixstreams.player.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-03 11:38:56.602   493   531 I ActivityTaskManager: Displayed com.matrixstreams.player/.MainActivity: +1s59ms
+12-03 11:38:56.619   493   526 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-03 11:38:56.807  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:56.820  8881  8881 I chatty  : uid=10167(com.matrixstreams.player) identical 3 lines
+12-03 11:38:56.889  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:56.948  8881  8930 D Capacitor: Handling local request: http://localhost/config.js
+12-03 11:38:56.948  8881  8925 D Capacitor: Handling local request: http://localhost/assets/index-Crh2mq6s.js
+12-03 11:38:56.949  8881  8929 D Capacitor: Handling local request: http://localhost/assets/index-CMCZEucm.css
+12-03 11:38:57.038  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:57.038  8881  8881 I chatty  : uid=10167(com.matrixstreams.player) identical 1 line
+12-03 11:38:57.038  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:57.205  1700  3627 I PBSessionCacheImpl: Deleted sessionId[7478475366368379] from persistence.
+12-03 11:38:57.218  1700  2106 W SearchServiceCore: Abort, client detached.
+12-03 11:38:57.286   493   527 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-03 11:38:57.287   493   527 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-03 11:38:57.362  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:38:57.363  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757233, pluginId: OrbitPlayer, methodName: addListener
+12-03 11:38:57.363  8881  8881 V Capacitor: callback: 70757233, pluginId: OrbitPlayer, methodName: addListener, methodData: {"eventName":"progress"}
+12-03 11:38:57.364  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:38:57.364  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757234, pluginId: Preferences, methodName: keys
+12-03 11:38:57.364  8881  8881 V Capacitor: callback: 70757234, pluginId: Preferences, methodName: keys, methodData: {}
+12-03 11:38:57.369  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"keys":["orbit2.tvCode","orbit2.updateKnown","orbit2.recentChannels","orbit2.updateCheckedAt","orbit2.settings","orbit2.sources","orbit2.reportedAt","orbit2.themeMove"]}
+12-03 11:38:57.452  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:38:57.453  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757235, pluginId: OrbitPlayer, methodName: addListener
+12-03 11:38:57.453  8881  8881 V Capacitor: callback: 70757235, pluginId: OrbitPlayer, methodName: addListener, methodData: {"eventName":"key"}
+12-03 11:38:57.473  8881  8925 D Capacitor: Handling local request: http://localhost/assets/lexend-latin-wght-normal-ci0D1wrL.woff2
+12-03 11:38:57.742  8881  8925 D Capacitor: Handling local request: http://localhost/brand/icon.png
+12-03 11:38:57.871  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.upd-skip "Please wait… (OK to skip"
+12-03 11:38:58.838  8881  8905 I OpenGLRenderer: Davey! duration=988ms; Flags=0, IntendedVsync=470060224281, Vsync=470076890947, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=470080874497, AnimationStart=470080875559, PerformTraversalsStart=470081250191, DrawStart=470081451353, SyncQueued=470081912084, SyncStart=470190642582, IssueDrawCommandsStart=470190678966, SwapBuffers=471138673883, FrameCompleted=471157633800, DequeueBufferDuration=58498, QueueBufferDuration=343205, GpuCompleted=0, 
+12-03 11:38:58.839  8881  8881 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-03 11:38:59.201  8881  8905 I OpenGLRenderer: Davey! duration=1101ms; Flags=0, IntendedVsync=470210269290, Vsync=471143602586, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=471158695974, AnimationStart=471158697026, PerformTraversalsStart=471183985158, DrawStart=471184165639, SyncQueued=471184520251, SyncStart=471393500401, IssueDrawCommandsStart=471393535373, SwapBuffers=471514067772, FrameCompleted=471521138538, DequeueBufferDuration=1860482, QueueBufferDuration=1372365, GpuCompleted=0, 
+12-03 11:38:59.336  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:38:59.337  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757236, pluginId: OrbitPlayer, methodName: guideInfo
+12-03 11:38:59.337  8881  8881 V Capacitor: callback: 70757236, pluginId: OrbitPlayer, methodName: guideInfo, methodData: {}
+12-03 11:38:59.348  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"exists":true,"indexPath":"/data/user/0/com.matrixstreams.player/files/guide2-index.json"}
+12-03 11:38:59.349  8881  8925 D Capacitor: Handling local request: http://localhost/_capacitor_file_/data/user/0/com.matrixstreams.player/files/guide2-index.json
+12-03 11:39:00.003   712   712 D KeyguardClockSwitch: Updating clock: 1139
+12-03 11:39:00.206  8881  8881 I Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 89 - Msg: [orbit] startup finished in 3s
+12-03 11:39:00.241  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:00.649   417   417 I perfetto: probes_producer.cc:329  Producer stop (id=6)
+12-03 11:39:00.649   418   418 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-03 11:39:00.650   417   417 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-03 11:39:00.839     0     0 W perfetto: disabled ftrace
+12-03 11:39:00.652   418   418 I perfetto: ng_service_impl.cc:1948 Tracing session 6 ended, total sessions:0
+12-03 11:39:00.661   426  8887 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.matrixstreams.player/61/com.matrixstreams.player.MainActivity/raw_traces/1796297940660972197.perfetto_trace.pb
+12-03 11:39:01.158  8016  8016 D GH.SharedServiceConnect: unbind() [foregroundBound:true, bound:true]
+12-03 11:39:01.160  8016  8016 D GH.CarClientManager: unregistered listener cfr@6f1a0c6
+12-03 11:39:01.160  8016  8016 D GH.HatsManager: Stopping HatsManager.
+12-03 11:39:01.160  8016  8016 D GH.RatingPromptManager: Stopping RatingPromptManager.
+12-03 11:39:01.160  8016  8016 D GH.AutoLaunchPromptMgr: Stopping AutoLaunchPromptManager.
+12-03 11:39:01.160  8016  8016 D GH.FeedbackNotifManager: Stopping FeedbackNotificationManager.
+12-03 11:39:01.160  8016  8016 D GH.CarClientManager: stop
+12-03 11:39:01.160  8016  8016 D GH.CarClientManager: disconnect and reset
+12-03 11:39:01.160  8016  8016 I CAR.TOKEN: Disconnecting com.google.android.gms.car.api.impl.GearheadCarClientToken@65f0d3e (cx attempt: 1).
+12-03 11:39:01.160  8016  8016 D CAR.CLIENT: tearDown() com.google.android.gms.car.api.impl.CarClientImpl@6edc9f9
+12-03 11:39:01.160  8016  8016 D CAR.CLIENT: tearDownProjectionSessionState() com.google.android.gms.car.api.impl.CarClientImpl@6edc9f9
+12-03 11:39:01.160  8016  8016 D CAR.CLIENT: tearDownCarManagers() com.google.android.gms.car.api.impl.CarClientImpl@6edc9f9
+12-03 11:39:01.160  8016  8016 I GH.GhCarClientCtor: Disconnecting GearheadCarClientConnector.
+12-03 11:39:01.160  8016  8016 I GH.GhCarClientCtor: Unbinding service connection.
+12-03 11:39:01.161  8090  8090 I GH.CAR  : onDestroy
+12-03 11:39:01.161  8090  8090 I GH.CAR  : tearDown()
+12-03 11:39:01.161  8090  8090 I GH.DelegateMngCarSvc: tearDown()
+12-03 11:39:01.161  8090  8167 I GH.DelegateICarSupplier: Calling release callback on delegate com.google.android.gms.car.DelegatingCarServiceBinder@f2e6dbf
+12-03 11:39:01.161  8016  8016 I CAR.TOKEN: Disconnected com.google.android.gms.car.api.impl.GearheadCarClientToken@65f0d3e using class com.google.android.gms.car.api.impl.CarClientImpl@116247033 (cx attempt 1).
+12-03 11:39:01.161  8016  8016 I GH.SharedService: Shared Service destroyed
+12-03 11:39:01.161  8090  8167 I GH.DelegateICarSupplier: Releasing delegate ICar.
+12-03 11:39:01.162  8090  8090 E ActivityThread: Service com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService has leaked ServiceConnection bdx@2fc2ceb that was originally bound here
+12-03 11:39:01.162  8090  8090 E ActivityThread: android.app.ServiceConnectionLeaked: Service com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService has leaked ServiceConnection bdx@2fc2ceb that was originally bound here
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.app.LoadedApk$ServiceDispatcher.<init>(LoadedApk.java:1811)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.app.LoadedApk.getServiceDispatcherCommon(LoadedApk.java:1683)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.app.LoadedApk.getServiceDispatcher(LoadedApk.java:1662)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.app.ContextImpl.bindServiceCommon(ContextImpl.java:1819)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.app.ContextImpl.bindService(ContextImpl.java:1749)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.content.ContextWrapper.bindService(ContextWrapper.java:756)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at bdu.run(Unknown Source:1)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.os.Looper.loop(Looper.java:223)
+12-03 11:39:01.162  8090  8090 E ActivityThread: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: ICar release task failed.
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: java.lang.IllegalArgumentException: Service not registered: bdx@2fc2ceb
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at bdv.a(Unknown Source:1)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kwk.a(SourceFile:3)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kwl.run(SourceFile:23)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kwz.execute(SourceFile:3)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kwh.b(SourceFile:77)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kwh.a(SourceFile:29)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kxd.a(SourceFile:3)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kwl.a(SourceFile:7)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at bdt.a(Unknown Source:3)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at beg.a(SourceFile:29)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at bea.a(Unknown Source:4)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at khf.a(SourceFile:3)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at bed.a(SourceFile:8)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at kxh.run(SourceFile:8)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-03 11:39:01.163  8090  8167 W GH.DelegateICarSupplier: 	at java.lang.Thread.run(Thread.java:923)
+12-03 11:39:01.163  8090  8167 I GH.DelegateICarSupplier: Logging successful delegate lifespan (119873 ms). Acquisition (42 ms). [Generation: 1]
+12-03 11:39:01.166   444   873 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 0
+12-03 11:39:01.495  8881  8973 D ProfileInstaller: Installing profile for com.matrixstreams.player
+12-03 11:39:01.617   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:39:01.618  8976  8976 I Gralloc4: mapper 4.x is not supported
+12-03 11:39:01.622  8976  8976 D HostConnection: createUnique: call
+12-03 11:39:01.624  8976  8976 D HostConnection: HostConnection::get() New Host Connection established 0x73c254a14750, tid 8976
+12-03 11:39:01.635  8976  8976 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:39:01.872  1318  1373 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-03 11:39:01.872  1318  1373 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-03 11:39:02.283     0     0 D logd    : logdr: UID=2000 GID=2000 PID=8978 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+12-03 11:39:02.450  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:02.450  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757237, pluginId: OrbitPlayer, methodName: download
+12-03 11:39:02.450  8881  8881 V Capacitor: callback: 70757237, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/ntfy.sh\/m8k-3c27fb9668b883b560b02c3564b4\/json?poll=1&since=12h","name":"dl0","headers":{"Accept":"*\/*"},"timeoutMs":15000}
+12-03 11:39:02.453  8881  8984 I CapacitorCookies: Getting cookies at: 'https://ntfy.sh/m8k-3c27fb9668b883b560b02c3564b4/json?poll=1&since=12h'
+12-03 11:39:02.512  1656  8988 I Vision  : Requesting optional module download of ocr.
+12-03 11:39:02.512  1656  8988 I Vision  : Checking for download completion for 484831 -- ocr
+12-03 11:39:03.043  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"status":200,"path":"/data/user/0/com.matrixstreams.player/cache/orbit-dl0","size":0,"contentType":"application/x-ndjson; charset=utf-8"}
+12-03 11:39:03.044  8881  8930 D Capacitor: Handling local request: http://localhost/_capacitor_file_/data/user/0/com.matrixstreams.player/cache/orbit-dl0
+12-03 11:39:04.142   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:39:04.142  8992  8992 I Gralloc4: mapper 4.x is not supported
+12-03 11:39:04.144  8992  8992 D HostConnection: createUnique: call
+12-03 11:39:04.145  8992  8992 D HostConnection: HostConnection::get() New Host Connection established 0x79ef9ca86650, tid 8992
+12-03 11:39:04.155  8992  8992 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:39:04.650  8994  8994 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:04.652  8994  8994 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-03 11:39:04.652  8994  8994 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-03 11:39:04.652  8994  8994 I AndroidRuntime: Using default boot image
+12-03 11:39:04.652  8994  8994 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-03 11:39:04.652  8994  8994 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:04.652  8994  8994 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-03 11:39:04.653  8994  8994 I app_process: Core platform API reporting enabled, enforcing=false
+12-03 11:39:04.648  8994  8994 W app_process: type=1400 audit(0.0:756): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:04.648  8994  8994 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-03 11:39:04.648  8994  8994 W app_process: type=1400 audit(0.0:759): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:04.683  8994  8994 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-03 11:39:04.683  8994  8994 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-03 11:39:04.685  8994  8994 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-03 11:39:04.685  8994  8994 I app_process: The ClassLoaderContext is a special shared library.
+12-03 11:39:04.690  8994  8994 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-03 11:39:04.691  8994  8994 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:04.700  8994  8994 D AndroidRuntime: Shutting down VM
+12-03 11:39:04.864  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] ok -> body
+12-03 11:39:05.284  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.cat.on "UK | Entertainment476"
+12-03 11:39:05.449  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:05.450  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757238, pluginId: OrbitPlayer, methodName: download
+12-03 11:39:05.450  8881  8881 V Capacitor: callback: 70757238, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/github.com\/hussainaaqib6\/orbit-tv\/releases\/download\/latest\/version.json?t=1796297945448","name":"dl1","timeoutMs":15000}
+12-03 11:39:05.456  8881  9007 I CapacitorCookies: Getting cookies at: 'https://github.com/hussainaaqib6/orbit-tv/releases/download/latest/version.json?t=1796297945448'
+12-03 11:39:06.157  8881  9007 I CapacitorCookies: Getting cookies at: 'https://release-assets.githubusercontent.com/github-production-release-asset/1472330083/fdd06599-be27-4369-9f95-69c539102101?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-03T12%3A33%3A56Z&rscd=attachment%3B+filename%3Dversion.json&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-03T11%3A33%3A55Z&ske=2026-12-03T12%3A33%3A56Z&sks=b&skv=2018-11-09&sig=QNh8iHfaE5dyJlFJ5uJzjsz8byYco%2BVP7WhxQevUHeA%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NjI5ODI0NiwibmJmIjoxNzk2Mjk3OTQ2LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.sWYErhnhBhpOefx98ALxPetJEqrBzn33Hx9aEKv81J4&response-content-disposition=attachment%3B%20filename%3Dversion.json&response-content-type=application%2Foctet-stream'
+12-03 11:39:06.729  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"status":200,"path":"/data/user/0/com.matrixstreams.player/cache/orbit-dl1","size":43,"contentType":"application/octet-stream"}
+12-03 11:39:06.730  8881  8930 D Capacitor: Handling local request: http://localhost/_capacitor_file_/data/user/0/com.matrixstreams.player/cache/orbit-dl1
+12-03 11:39:06.733  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:06.733  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757239, pluginId: Preferences, methodName: set
+12-03 11:39:06.733  8881  8881 V Capacitor: callback: 70757239, pluginId: Preferences, methodName: set, methodData: {"key":"orbit2.updateCheckedAt","value":"1796297945448"}
+12-03 11:39:06.734  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:06.734  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757240, pluginId: Preferences, methodName: set
+12-03 11:39:06.734  8881  8881 V Capacitor: callback: 70757240, pluginId: Preferences, methodName: set, methodData: {"key":"orbit2.updateKnown","value":"{\"versionCode\":111,\"versionName\":\"2.0\"}"}
+12-03 11:39:06.734  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:06.734  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757241, pluginId: OrbitPlayer, methodName: appInfo
+12-03 11:39:06.734  8881  8881 V Capacitor: callback: 70757241, pluginId: OrbitPlayer, methodName: appInfo, methodData: {}
+12-03 11:39:06.735  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: undefined
+12-03 11:39:06.735  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: undefined
+12-03 11:39:06.735  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"versionName":"2.0","versionCode":61}
+12-03 11:39:11.768   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:39:11.768  9013  9013 I Gralloc4: mapper 4.x is not supported
+12-03 11:39:11.772  9013  9013 D HostConnection: createUnique: call
+12-03 11:39:11.772  9013  9013 D HostConnection: HostConnection::get() New Host Connection established 0x7086aed428d0, tid 9013
+12-03 11:39:11.787  9013  9013 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:39:12.025  9015  9015 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:12.026  9015  9015 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-03 11:39:12.026  9015  9015 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-03 11:39:12.026  9015  9015 I AndroidRuntime: Using default boot image
+12-03 11:39:12.026  9015  9015 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-03 11:39:12.026  9015  9015 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:12.026  9015  9015 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-03 11:39:12.028  9015  9015 I app_process: Core platform API reporting enabled, enforcing=false
+12-03 11:39:12.024  9015  9015 W app_process: type=1400 audit(0.0:760): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:12.024  9015  9015 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-03 11:39:12.024  9015  9015 W app_process: type=1400 audit(0.0:763): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:12.060  9015  9015 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-03 11:39:12.060  9015  9015 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-03 11:39:12.062  9015  9015 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-03 11:39:12.063  9015  9015 I app_process: The ClassLoaderContext is a special shared library.
+12-03 11:39:12.067  9015  9015 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-03 11:39:12.069  9015  9015 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:12.070  8881  8881 V Capacitor/OrbitPlayerPlugin: Notifying listeners for event key
+12-03 11:39:12.071  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"key":"BACK","action":"down","repeat":0}
+12-03 11:39:12.072   493   524 D AutofillManagerService: onBackKeyPressed()
+12-03 11:39:12.072   493   524 E RemoteAugmentedAutofillService: Bad service name for flags 1048704: com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService
+12-03 11:39:12.073  8881  8881 V Capacitor/OrbitPlayerPlugin: Notifying listeners for event key
+12-03 11:39:12.073  9015  9015 D AndroidRuntime: Shutting down VM
+12-03 11:39:12.085  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] back -> body
+12-03 11:39:12.106  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"key":"BACK","action":"up","repeat":0}
+12-03 11:39:12.110  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:12.515  1656  9029 I Vision  : Requesting optional module download of ocr.
+12-03 11:39:12.515  1656  9029 I Vision  : Checking for download completion for 494835 -- ocr
+12-03 11:39:13.140  9030  9030 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:13.141  9030  9030 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-03 11:39:13.141  9030  9030 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-03 11:39:13.141  9030  9030 I AndroidRuntime: Using default boot image
+12-03 11:39:13.141  9030  9030 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-03 11:39:13.141  9030  9030 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:13.141  9030  9030 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-03 11:39:13.141  9030  9030 I app_process: Core platform API reporting enabled, enforcing=false
+12-03 11:39:13.140  9030  9030 W app_process: type=1400 audit(0.0:764): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:13.140  9030  9030 I chatty  : uid=2000(shell) app_process identical 1 line
+12-03 11:39:13.140  9030  9030 W app_process: type=1400 audit(0.0:766): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:13.168  9030  9030 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-03 11:39:13.168  9030  9030 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-03 11:39:13.140  9030  9030 W app_process: type=1400 audit(0.0:767): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:13.170  9030  9030 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-03 11:39:13.171  9030  9030 I app_process: The ClassLoaderContext is a special shared library.
+12-03 11:39:13.175  9030  9030 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-03 11:39:13.177  9030  9030 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:13.178  8881  8881 V Capacitor/OrbitPlayerPlugin: Notifying listeners for event key
+12-03 11:39:13.179  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"key":"BACK","action":"down","repeat":0}
+12-03 11:39:13.180   493   524 D AutofillManagerService: onBackKeyPressed()
+12-03 11:39:13.180   493   524 E RemoteAugmentedAutofillService: Bad service name for flags 1048704: com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiAugmentedAutofillService
+12-03 11:39:13.180  8881  8881 V Capacitor/OrbitPlayerPlugin: Notifying listeners for event key
+12-03 11:39:13.181  9030  9030 D AndroidRuntime: Shutting down VM
+12-03 11:39:13.181  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"key":"BACK","action":"up","repeat":0}
+12-03 11:39:13.191  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] back -> button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:13.194  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.btn.quiet "Stay"
+12-03 11:39:14.081  8881  8905 I OpenGLRenderer: Davey! duration=874ms; Flags=0, IntendedVsync=485527193280, Vsync=485527193280, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=485527444541, AnimationStart=485527445482, PerformTraversalsStart=485527809098, DrawStart=485527949128, SyncQueued=485528186945, SyncStart=485528262648, IssueDrawCommandsStart=485528283820, SwapBuffers=486390966669, FrameCompleted=486401439629, DequeueBufferDuration=25107, QueueBufferDuration=190295, GpuCompleted=0, 
+12-03 11:39:14.082  8881  8881 I Choreographer: Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-03 11:39:15.243   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:39:15.244  9045  9045 I Gralloc4: mapper 4.x is not supported
+12-03 11:39:15.248  9045  9045 D HostConnection: createUnique: call
+12-03 11:39:15.248  9045  9045 D HostConnection: HostConnection::get() New Host Connection established 0x79ad79565c10, tid 9045
+12-03 11:39:15.260  9045  9045 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-03 11:39:15.533  9047  9047 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:15.534  9047  9047 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-03 11:39:15.534  9047  9047 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-03 11:39:15.534  9047  9047 I AndroidRuntime: Using default boot image
+12-03 11:39:15.534  9047  9047 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-03 11:39:15.534  9047  9047 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:15.534  9047  9047 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-03 11:39:15.535  9047  9047 I app_process: Core platform API reporting enabled, enforcing=false
+12-03 11:39:15.532  9047  9047 W app_process: type=1400 audit(0.0:768): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:15.532  9047  9047 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-03 11:39:15.532  9047  9047 W app_process: type=1400 audit(0.0:771): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=580 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-03 11:39:15.562  9047  9047 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-03 11:39:15.562  9047  9047 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-03 11:39:15.564  9047  9047 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-03 11:39:15.564  9047  9047 I app_process: The ClassLoaderContext is a special shared library.
+12-03 11:39:15.569  9047  9047 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-03 11:39:15.571  9047  9047 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:15.574  9047  9047 D AndroidRuntime: Shutting down VM
+12-03 11:39:15.591  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] ok -> body
+12-03 11:39:15.610  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:17.449  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:17.449  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757242, pluginId: OrbitPlayer, methodName: appInfo
+12-03 11:39:17.449  8881  8881 V Capacitor: callback: 70757242, pluginId: OrbitPlayer, methodName: appInfo, methodData: {}
+12-03 11:39:17.450  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"versionName":"2.0","versionCode":61}
+12-03 11:39:17.465  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:17.465  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757243, pluginId: CapacitorHttp, methodName: request
+12-03 11:39:17.466  8881  8881 V Capacitor: callback: 70757243, pluginId: CapacitorHttp, methodName: request, methodData: {"url":"https:\/\/ntfy.sh\/m8k-a-0b4c47c1099c054d43463644b0c7","method":"POST","headers":{"Accept":"*\/*","User-Agent":"VLC\/3.0.21 LibVLC\/3.0.21"},"data":"m8kR1:vh2SAaT7qU2aQeFABZ\/Hkz3\/HPo7Kr19fw5pF3GiXgbRIjuM3NQYDxekvugIVE+4DAeiP33uxbQ9m3o48UwKYbitmcjZjHb9ugsFjbgUAnO6h0GtEQG2QNpeQ3dPMGiECQKyHLkq60WV5AVXMlazD9A2tZmmbOsT32VdGRoXHyBS9Hc9fejOjyHPmhpHs1W55\/2acjgUysZtdAYrlKnKQ4MWxem9T+QT6BDe7R5eQbseyqYaW5fBlJgZZrcjSvTOBEzX9opQT\/J9JVRYn6x+GUMuVEaUxVuVyqBZbFm0q8nfobjkbM+uN28AZz6nEDrfPX1UN3gwVr1VyP2uH75PloBBjUA8ZThpioLbx5HM0kXzNtf9WFEZsOk\/wA5P\/j3EHbGFkP34kydWS78wOW3CFj8ZC+t1UcUgw4bn+zgg3DefXxd1Af4TfGEm0KLeGIs3vTwsyr9wHRWXiPe8\/cUlORRQSJ+ylXc2DVSy9YNZMCWPq\/3IQAK5xsOKiGE\/\/x5U","responseType":"text","connectTimeout":15000,"readTimeout":180000}
+12-03 11:39:17.467  8881  9060 I CapacitorCookies: Getting cookies at: 'https://ntfy.sh/m8k-a-0b4c47c1099c054d43463644b0c7'
+12-03 11:39:17.504  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"status":200,"headers":{"Access-Control-Allow-Origin":"*","Content-Length":"146","Content-Type":"application/json","Date":"Thu, 03 Dec 2026 11:39:17 GMT","Ratelimit":"\"requests\";r=59;t=5, \"messages\";r=248;t=84931","Ratelimit-Policy":"\"requests\";q=60;w=300, \"messages\";q=250;w=86400","X-Android-Received-Millis":"1796297957502","X-Android-Response-Source":"NETWORK 200","X-Android-Selected-Protocol":"http/1.1","X-Android-Sent-Millis":"1796297957469"},"url":"https://ntfy.sh/m8k-a-0b4c47c1099c054d43463644b0c7","data":{"id":"2IT2ty8qV1tH","time":1796297957,"expires":1796341157,"event":"message","topic":"m8k-a-0b4c47c1099c054d43463644b0c7","message":"triggered"}}
+12-03 11:39:17.504  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 353 - Msg: [object Object]
+12-03 11:39:17.504  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757244, pluginId: Preferences, methodName: set
+12-03 11:39:17.504  8881  8881 V Capacitor: callback: 70757244, pluginId: Preferences, methodName: set, methodData: {"key":"orbit2.reportedAt","value":"1796297957504"}
+12-03 11:39:17.505  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: undefined
+12-03 11:39:18.625   166   166 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-03 11:39:18.626  9063  9063 I Gralloc4: mapper 4.x is not supported
+12-03 11:39:18.631  9063  9063 D HostConnection: createUnique: call
+12-03 11:39:18.632  9063  9063 D HostConnection: HostConnection::get() New Host Connection established 0x778e20c85b10, tid 9063
+12-03 11:39:18.647  9063  9063 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 

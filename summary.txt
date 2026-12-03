@@ -1,0 +1,9 @@
+12-03 11:32:12.148  3259  3259 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 30059431, pluginId: OrbitPlayer, methodName: guideBuild
+12-03 11:32:12.166  3259  3259 V Capacitor: callback: 30059431, pluginId: OrbitPlayer, methodName: guideBuild, methodData: {"urls":["http:\/\/10.0.2.2:8098\/xmltv.php?username=test&password=test"],"ids":["ch0.uk","ch120.uk","ch240.uk","ch360.uk","ch480.uk","ch600.uk","ch720.uk","ch840.uk","ch960.uk","ch1080.uk","ch1200.uk","ch1320.uk","ch1440.uk","ch1560.uk","ch1680.uk","ch1800.uk","ch1920.uk","ch
+12-03 11:33:03.934  3259  3259 I Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] guide: 871740 programmes for 6012 channels in 52s 
+12-03 11:33:04.717  3259  3259 I Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 89 - Msg: [orbit] startup finished in 63s
+12-03 11:34:05.043  3259  3259 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 30059449, pluginId: OrbitPlayer, methodName: guideQuery
+12-03 11:34:05.043  3259  3259 V Capacitor: callback: 30059449, pluginId: OrbitPlayer, methodName: guideQuery, methodData: {"ids":["ch2400.uk","ch1200.uk","ch1320.uk","ch1440.uk","ch1560.uk","ch1680.uk","ch1800.uk","ch1920.uk","ch2040.uk","ch2160.uk","ch2280.uk","ch2520.uk","ch2640.uk","ch2760.uk","ch2880.uk","ch3000.uk","ch3120.uk","ch3240.uk","ch3360.uk","ch3480.uk","ch3600.uk","ch3720.uk","ch38
+12-03 11:38:59.337  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757236, pluginId: OrbitPlayer, methodName: guideInfo
+12-03 11:38:59.337  8881  8881 V Capacitor: callback: 70757236, pluginId: OrbitPlayer, methodName: guideInfo, methodData: {}
+12-03 11:39:00.206  8881  8881 I Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 89 - Msg: [orbit] startup finished in 3s

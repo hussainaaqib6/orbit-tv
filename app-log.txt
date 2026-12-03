@@ -1,0 +1,52 @@
+12-03 11:38:56.002  8881  8881 D Capacitor: Registering plugin instance: OrbitPlayer
+12-03 11:38:56.807  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:56.889  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:57.038  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:57.038  8881  8881 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-03 11:38:57.363  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757233, pluginId: OrbitPlayer, methodName: addListener
+12-03 11:38:57.363  8881  8881 V Capacitor: callback: 70757233, pluginId: OrbitPlayer, methodName: addListener, methodData: {"eventName":"progress"}
+12-03 11:38:57.453  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757235, pluginId: OrbitPlayer, methodName: addListener
+12-03 11:38:57.453  8881  8881 V Capacitor: callback: 70757235, pluginId: OrbitPlayer, methodName: addListener, methodData: {"eventName":"key"}
+12-03 11:38:57.871  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.upd-skip "Please wait… (OK to skip"
+12-03 11:38:59.337  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757236, pluginId: OrbitPlayer, methodName: guideInfo
+12-03 11:38:59.337  8881  8881 V Capacitor: callback: 70757236, pluginId: OrbitPlayer, methodName: guideInfo, methodData: {}
+12-03 11:38:59.348  8881  8881 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"exists":true,"indexPath":"/data/user/0/com.matrixstreams.player/files/guide2-index.json"}
+12-03 11:38:59.349  8881  8925 D Capacitor: Handling local request: http://localhost/_capacitor_file_/data/user/0/com.matrixstreams.player/files/guide2-index.json
+12-03 11:39:00.206  8881  8881 I Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 89 - Msg: [orbit] startup finished in 3s
+12-03 11:39:00.241  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:02.450  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757237, pluginId: OrbitPlayer, methodName: download
+12-03 11:39:02.450  8881  8881 V Capacitor: callback: 70757237, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/ntfy.sh\/m8k-3c27fb9668b883b560b02c3564b4\/json?poll=1&since=12h","name":"dl0","headers":{"Accept":"*\/*"},"timeoutMs":15000}
+12-03 11:39:04.650  8994  8994 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:04.652  8994  8994 I AndroidRuntime: Using default boot image
+12-03 11:39:04.652  8994  8994 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:04.691  8994  8994 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:04.700  8994  8994 D AndroidRuntime: Shutting down VM
+12-03 11:39:04.864  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] ok -> body
+12-03 11:39:05.284  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.cat.on "UK | Entertainment476"
+12-03 11:39:05.450  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757238, pluginId: OrbitPlayer, methodName: download
+12-03 11:39:05.450  8881  8881 V Capacitor: callback: 70757238, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/github.com\/hussainaaqib6\/orbit-tv\/releases\/download\/latest\/version.json?t=1796297945448","name":"dl1","timeoutMs":15000}
+12-03 11:39:06.734  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757241, pluginId: OrbitPlayer, methodName: appInfo
+12-03 11:39:06.734  8881  8881 V Capacitor: callback: 70757241, pluginId: OrbitPlayer, methodName: appInfo, methodData: {}
+12-03 11:39:12.025  9015  9015 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:12.026  9015  9015 I AndroidRuntime: Using default boot image
+12-03 11:39:12.026  9015  9015 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:12.069  9015  9015 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:12.073  9015  9015 D AndroidRuntime: Shutting down VM
+12-03 11:39:12.085  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] back -> body
+12-03 11:39:12.110  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:13.140  9030  9030 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:13.141  9030  9030 I AndroidRuntime: Using default boot image
+12-03 11:39:13.141  9030  9030 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:13.177  9030  9030 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:13.181  9030  9030 D AndroidRuntime: Shutting down VM
+12-03 11:39:13.191  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] back -> button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:13.194  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.btn.quiet "Stay"
+12-03 11:39:15.533  9047  9047 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-03 11:39:15.534  9047  9047 I AndroidRuntime: Using default boot image
+12-03 11:39:15.534  9047  9047 I AndroidRuntime: Leaving lock profiling enabled
+12-03 11:39:15.571  9047  9047 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-03 11:39:15.574  9047  9047 D AndroidRuntime: Shutting down VM
+12-03 11:39:15.591  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] ok -> body
+12-03 11:39:15.610  8881  8881 D Capacitor/Console: File: http://localhost/assets/index-Crh2mq6s.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-03 11:39:17.449  8881  8881 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 70757242, pluginId: OrbitPlayer, methodName: appInfo
+12-03 11:39:17.449  8881  8881 V Capacitor: callback: 70757242, pluginId: OrbitPlayer, methodName: appInfo, methodData: {}
