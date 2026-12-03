@@ -1,0 +1,22 @@
+name: probe
+on:
+  push:
+    branches: [probe-cricket]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s 'https://site.web.api.espn.com/apis/site/v2/sports/cricket/scorepanel?dates=20261203' -o p.json
+          python3 - <<'PY'
+          import json
+          j=json.load(open('p.json'))
+          print('TOP', list(j.keys()))
+          g=j['scores'][1]
+          print('GROUPKEYS', list(g.keys()))
+          print('LEAGUES', json.dumps(g['leagues'])[:600])
+          e=g['events'][0]
+          print('EVENT', json.dumps(e)[:6000])
+          print('NAMES', [ (s['leagues'][0]['name'], len(s['events'])) for s in j['scores']])
+          PY
+          curl -s 'https://site.api.espn.com/apis/site/v2/sports/cricket/21284/scoreboard' | head -c 1500; echo
