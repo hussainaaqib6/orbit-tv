@@ -86,6 +86,8 @@ export function Sports() {
           <div class="cats-list">
             <div class="cat-sep">Football</div>
             {LEAGUES.filter(l => l.section === 'Football').map(l => leagueBtn(l))}
+            <div class="cat-sep">Cricket</div>
+            {LEAGUES.filter(l => l.section === 'Cricket').map(l => leagueBtn(l))}
             <div class="cat-sep">More sports</div>
             {LEAGUES.filter(l => l.section === 'More sports').map(l => leagueBtn(l))}
             {events.length > 0 && <div class="cat-sep">From your playlist</div>}
@@ -131,6 +133,9 @@ export function Sports() {
   );
 }
 
+/** Cricket scores carry overs and targets ("120/5 (13.6/20 ov, target 200)"): cards show just the runs. */
+const short = (score: string) => score.replace(/\s*\(.*\)\s*$/, '');
+
 function Crest({ src, name }: { src?: string; name: string }) {
   return <span class="crest">{src ? <Img src={src} alt={name} /> : <span class="initials">{name.slice(0, 2).toUpperCase()}</span>}</span>;
 }
@@ -163,11 +168,11 @@ function BigCard({ f, streams, league, onFocus, onClick }: { f: Fixture; streams
       style={{ '--home': teamTint(h.color, '#3a1018'), '--away': teamTint(a.color, '#1c1417') } as never}>
       <span class="bf-side home"><Crest src={h.logo} name={h.short} /><b class="clip">{h.short}</b></span>
       <span class="bf-mid">
-        {showScore ? <span class="bf-score tnum">{h.score}<i>–</i>{a.score}</span> : <span class="bf-time tnum">{clock(f.start)}</span>}
+        {showScore ? <span class={`bf-score tnum${f.comp ? ' cricket' : ''}`}>{short(h.score)}<i>–</i>{short(a.score)}</span> : <span class="bf-time tnum">{clock(f.start)}</span>}
         {f.status !== 'upcoming' && <Status f={f} />}
       </span>
       <span class="bf-side away"><Crest src={a.logo} name={a.short} /><b class="clip">{a.short}</b></span>
-      <span class="bf-foot"><span class="clip">{league}</span><span class={`fx-streams${streams ? ' has' : ''}`}>{streams ? `${streams} stream${streams === 1 ? '' : 's'}` : 'No stream yet'}</span></span>
+      <span class="bf-foot"><span class="clip">{f.comp ? [f.comp, f.format].filter(Boolean).join(' · ') : league}</span><span class={`fx-streams${streams ? ' has' : ''}`}>{streams ? `${streams} stream${streams === 1 ? '' : 's'}` : 'No stream yet'}</span></span>
     </button>
   );
 }
@@ -180,8 +185,8 @@ function FixtureRow({ f, streams, big, league, onFocus, onClick }: { f: Fixture;
       <span class="fx-when"><Status f={f} /></span>
       {f.home && f.away ? (
         <span class="fx-teams">
-          <span class="fx-team"><Crest src={f.home.logo} name={f.home.short} /><span class="clip">{f.home.short}</span>{showScore && <b class="tnum">{f.home.score}</b>}</span>
-          <span class="fx-team"><Crest src={f.away.logo} name={f.away.short} /><span class="clip">{f.away.short}</span>{showScore && <b class="tnum">{f.away.score}</b>}</span>
+          <span class="fx-team"><Crest src={f.home.logo} name={f.home.short} /><span class="clip">{f.home.short}</span>{showScore && <b class="tnum">{short(f.home.score)}</b>}</span>
+          <span class="fx-team"><Crest src={f.away.logo} name={f.away.short} /><span class="clip">{f.away.short}</span>{showScore && <b class="tnum">{short(f.away.score)}</b>}</span>
         </span>
       ) : <span class="fx-title clip">{f.title}</span>}
       <span class={`fx-streams${streams ? ' has' : ''}`}>{streams ? `${streams} stream${streams === 1 ? '' : 's'}` : ''}</span>
@@ -198,7 +203,14 @@ function FixtureDetail({ f, streams, usual, league, play }: { f: Fixture; stream
   return (
     <div class="fxd">
       <div class="fxd-head">
-        {f.home && f.away ? (
+        {f.comp && <div class="fxd-comp clip">{[f.comp, f.format].filter(Boolean).join(' · ')}</div>}
+        {f.home && f.away && f.comp ? (
+          <div class="fxd-cricket">
+            {[f.home, f.away].map(t => (
+              <div class="fxd-cside" key={t.name}><Crest src={t.logo} name={t.short} /><span class="clip">{t.name}</span><b class="tnum">{t.score || (f.state === 'pre' ? '' : 'Yet to bat')}</b></div>
+            ))}
+          </div>
+        ) : f.home && f.away ? (
           <div class="fxd-teams">
             <div class="fxd-side"><Crest src={f.home.logo} name={f.home.short} /><span>{f.home.name}</span></div>
             <div class="fxd-score tnum">{f.state === 'pre' ? 'v' : `${f.home.score} – ${f.away.score}`}</div>

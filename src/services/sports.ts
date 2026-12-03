@@ -10,12 +10,17 @@ import type { Channel } from '../sources/types';
 export interface League {
   id: string;
   name: string;
-  section: 'Football' | 'More sports';
+  section: 'Football' | 'Cricket' | 'More sports';
+  /** Cricket: which competitions from ESPN's daily cricket panel this entry shows (by name); null = all. */
+  panel?: RegExp | null;
   /** ESPN path: sport/league. */
   path: string;
   /** Words that point to channels or categories carrying this competition. */
   keywords: string[];
 }
+
+/** Channels that usually show cricket. */
+const CRICKET_TV = ['cricket', 'sky sports cricket', 'sky sports main event', 'tnt sports', 'willow', 'star sports', 'sony sports', 'sony ten', 'ptv sports', 'ten sports', 'a sports', 'geo super', 'fox cricket', 'kayo', 'supersport', 'jio', 'channel 4', 'bbc'];
 
 export const LEAGUES: League[] = [
   { id: 'epl', name: 'Premier League', section: 'Football', path: 'soccer/eng.1', keywords: ['premier league', 'epl', 'sky sports main event', 'sky sports premier', 'tnt sports', 'amazon prime sport', 'prime video sport'] },
@@ -37,6 +42,10 @@ export const LEAGUES: League[] = [
   { id: 'psl', name: 'South African Premiership', section: 'Football', path: 'soccer/rsa.1', keywords: ['betway premiership', 'psl', 'supersport'] },
   { id: 'portugal', name: 'Primeira Liga', section: 'Football', path: 'soccer/por.1', keywords: ['primeira', 'liga portugal'] },
   { id: 'turkey', name: 'Süper Lig', section: 'Football', path: 'soccer/tur.1', keywords: ['super lig', 'bein sports'] },
+  { id: 'cricket-intl', name: 'International', section: 'Cricket', path: 'cricket', panel: / tour of |world cup|champions trophy|ashes|asia cup|world test championship|tri.?series|t20i|odi series|test series/i, keywords: CRICKET_TV },
+  { id: 'cricket-t20', name: 'T20 leagues', section: 'Cricket', path: 'cricket', panel: /indian premier league|ipl|big bash|pakistan super league|psl|the hundred|sa20|caribbean premier league|international league t20|ilt20|major league cricket|vitality blast|t20 blast|bangladesh premier league|lanka premier league|super smash|mushtaq ali/i, keywords: CRICKET_TV },
+  { id: 'cricket-eng', name: 'County cricket', section: 'Cricket', path: 'cricket', panel: /county championship|one.?day cup|vitality blast|t20 blast|royal london|metro bank/i, keywords: [...CRICKET_TV, 'county'] },
+  { id: 'cricket-all', name: 'All cricket', section: 'Cricket', path: 'cricket', panel: null, keywords: CRICKET_TV },
   { id: 'sixnations', name: 'Six Nations', section: 'More sports', path: 'rugby/180659', keywords: ['six nations', '6 nations', 'rugby'] },
   { id: 'atp', name: 'Tennis (ATP)', section: 'More sports', path: 'tennis/atp', keywords: ['atp', 'tennis', 'sky sports tennis'] },
   { id: 'wta', name: 'Tennis (WTA)', section: 'More sports', path: 'tennis/wta', keywords: ['wta', 'tennis'] },
@@ -66,6 +75,9 @@ export interface Fixture {
   venue: string;
   /** Who the feed says shows it (mostly US networks). */
   tv: string[];
+  /** Cricket: the competition ("Women's Big Bash League") and the match type ("Test", "ODI", "T20I"…). */
+  comp?: string;
+  format?: string;
 }
 
 /* ------------------------------ names ------------------------------ */
@@ -149,8 +161,8 @@ export function teamAliases(names: string[]): string[] {
 interface EspnCompetitor { homeAway?: string; score?: string; team?: { displayName?: string; shortDisplayName?: string; name?: string; location?: string; abbreviation?: string; logo?: string; color?: string; alternateColor?: string }; athlete?: { displayName?: string; shortName?: string } }
 interface EspnEvent {
   id: string; date: string; name?: string; shortName?: string;
-  status?: { type?: { state?: string; name?: string; detail?: string; shortDetail?: string } };
-  competitions?: { competitors?: EspnCompetitor[]; venue?: { fullName?: string }; broadcasts?: { names?: string[] }[] }[];
+  status?: { summary?: string; type?: { state?: string; name?: string; detail?: string; shortDetail?: string } };
+  competitions?: { competitors?: EspnCompetitor[]; venue?: { fullName?: string }; broadcasts?: { names?: string[] }[]; class?: { generalClassCard?: string }; status?: { summary?: string } }[];
 }
 
 const ymd = (t: number) => { const d = new Date(t); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
@@ -163,7 +175,7 @@ function side(c: EspnCompetitor | undefined): Side | undefined {
   const names = [name, t?.shortDisplayName, t?.name, t?.location, a?.shortName].filter(Boolean) as string[];
   // Fighters and drivers are usually written by surname.
   if (a?.displayName) names.push(a.displayName.split(' ').slice(-1)[0]);
-  const hex = (v?: string) => (v && /^[0-9a-f]{6}$/i.test(v) ? `#${v}` : '');
+  const hex = (v?: string) => { const h = (v ?? '').replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(h) ? `#${h}` : ''; };
   return { name, short: t?.shortDisplayName || a?.shortName || name, logo: t?.logo || '', score: c.score ?? '', aliases: teamAliases(names), color: hex(t?.color), alt: hex(t?.alternateColor) };
 }
 
@@ -180,7 +192,10 @@ export function parseScoreboard(leagueId: string, j: { events?: EspnEvent[] }): 
       : /HALFTIME/.test(n) ? 'halftime' : state === 'in' ? 'live' : state === 'post' ? 'finished' : 'upcoming';
     return {
       id: `${leagueId}:${e.id}`, leagueId, start: Date.parse(e.date), title: e.name || e.shortName || '',
-      state, status, detail: st?.shortDetail || st?.detail || '',
+      state, status,
+      // Cricket's feed says how the match stands ("Heat require 80 runs", "India won by 5 wkts").
+      detail: e.status?.summary || comp?.status?.summary || st?.shortDetail || st?.detail || '',
+      format: comp?.class?.generalClassCard || undefined,
       // Two-sided only when the feed names exactly two (a UFC card or a race has many).
       home: cs.length === 2 ? home : undefined, away: cs.length === 2 ? away : undefined,
       venue: comp?.venue?.fullName || '', tv: (comp?.broadcasts ?? []).flatMap(b => b.names ?? []),
@@ -190,8 +205,44 @@ export function parseScoreboard(leagueId: string, j: { events?: EspnEvent[] }): 
 
 const cache = new Map<string, { at: number; fixtures: Fixture[] }>();
 
+/* ------------------------------ cricket ------------------------------ */
+
+interface PanelGroup { leagues?: { id?: string; name?: string }[]; events?: EspnEvent[] }
+const panelCache = new Map<string, { at: number; fixtures: Fixture[] }>();
+
+/** One day of ESPN's cricket panel: every competition's matches that day. */
+async function cricketDay(day: string, live: boolean): Promise<Fixture[]> {
+  const c = panelCache.get(day);
+  if (c && Date.now() - c.at < (live ? 60e3 : 300e3)) return c.fixtures;
+  const j = await request<{ scores?: PanelGroup[] }>(`https://site.web.api.espn.com/apis/site/v2/sports/cricket/scorepanel?dates=${day}`,
+    { timeoutMs: 15000, headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/120 Safari/537.36', Accept: 'application/json' } });
+  const fixtures = (j?.scores ?? []).flatMap(g => {
+    const comp = g.leagues?.[0]?.name ?? '';
+    return parseScoreboard('cricket', { events: g.events ?? [] }).map(f => ({ ...f, id: `cricket:${f.id.split(':')[1]}`, comp }));
+  });
+  panelCache.set(day, { at: Date.now(), fixtures });
+  return fixtures;
+}
+
+/** Cricket from yesterday to a week ahead, for one of the Cricket entries (by competition name). */
+async function cricketFor(league: League): Promise<Fixture[]> {
+  const now = Date.now();
+  const live = [...panelCache.values()].some(c => c.fixtures.some(f => f.state === 'in'));
+  const days = await Promise.allSettled([...Array(8)].map((_, i) => cricketDay(ymd(now + (i - 1) * 86400e3), live)));
+  const ok = days.filter((d): d is PromiseFulfilledResult<Fixture[]> => d.status === 'fulfilled');
+  if (!ok.length) throw (days[0] as PromiseRejectedResult).reason;
+  const seen = new Set<string>();
+  return ok.flatMap(d => d.value)
+    // Several-day matches appear on each of their days: keep one.
+    .filter(f => !seen.has(f.id) && !!seen.add(f.id))
+    .filter(f => !league.panel || league.panel.test(` ${f.comp} `))
+    .map(f => ({ ...f, leagueId: league.id }))
+    .sort((a, b) => a.start - b.start);
+}
+
 /** Fixtures from yesterday to a week ahead. Cached for five minutes (one minute while a game is on). */
 export async function fixturesFor(league: League): Promise<Fixture[]> {
+  if (league.section === 'Cricket') return cricketFor(league);
   const c = cache.get(league.id);
   const live = c?.fixtures.some(f => f.state === 'in');
   if (c && Date.now() - c.at < (live ? 60e3 : 300e3)) return c.fixtures;
