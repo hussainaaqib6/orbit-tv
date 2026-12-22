@@ -63,7 +63,9 @@ function normBase(server) {
   return s.replace(/\/(player_api\.php|get\.php|xmltv\.php).*$/i, '');
 }
 
-const json = (res, status, obj) => { const b = JSON.stringify(obj); res.writeHead(status, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) }); res.end(b); };
+// CORS is open because the admin API is guarded by the X-Admin-Token header, not by cookies, so the
+// panel (served from GitHub Pages, a different origin) can call it from the browser.
+const json = (res, status, obj) => { const b = JSON.stringify(obj); res.writeHead(status, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b), 'Access-Control-Allow-Origin': '*' }); res.end(b); };
 
 /* ------------------------------------ admin API ------------------------------------ */
 
@@ -199,7 +201,7 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/health' || url.pathname === '/api/health') return json(res, 200, { ok: true, version: VERSION, tokens: Object.keys(tokens).length });
 
-  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET,HEAD,OPTIONS' }); return res.end(); }
+  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET,HEAD,POST,DELETE,OPTIONS' }); return res.end(); }
 
   if (parts[0] === 'admin') return handleAdmin(req, res, parts);
 
