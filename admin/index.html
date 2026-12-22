@@ -131,6 +131,15 @@ input:focus, button:focus-visible { outline: 2px solid var(--red2); outline-offs
         <label for="pname">Name shown on the TV (optional)</label>
         <input type="text" id="pname" placeholder="Matrix">
         <label class="check"><input type="checkbox" id="replace" checked> Replace any logins already on the TV</label>
+        <label class="check" id="hideNetRow"><input type="checkbox" id="hideNet"> Hide from network (route this TV through the proxy)</label>
+        <details id="proxyBox">
+          <summary>Proxy settings</summary>
+          <p class="sub" style="margin:10px 0">Needed only for "Hide from network". Kept in this browser, never published. The proxy mints a token for this login and the TV is sent the proxy address instead of the real one.</p>
+          <label for="proxyUrl">Proxy address</label>
+          <input type="url" id="proxyUrl" placeholder="https://api.yourdomain.com" spellcheck="false" autocapitalize="off">
+          <label for="proxyAdmin">Proxy admin token</label>
+          <input type="password" id="proxyAdmin" placeholder="the ADMIN_TOKEN from the server" autocomplete="off">
+        </details>
         <div class="err" id="formErr"></div>
         <div class="actions">
           <button class="btn" id="send" type="submit">Send to TV</button>
@@ -339,6 +348,40 @@ function setType(t) {
   type = t;
   for (const b of $('types').children) b.classList.toggle('on', b.dataset.t === t);
   $('x').classList.toggle('hidden', t !== 'xtream'); $('m').classList.toggle('hidden', t !== 'm3u'); $('s').classList.toggle('hidden', t !== 'stalker');
+  const canProxy = t !== 'stalker'; // MAC portals aren't proxied yet
+  $('hideNetRow').classList.toggle('hidden', !canProxy);
+  if (!canProxy) $('hideNet').checked = false;
+}
+
+/* ---------- proxy opt-in ---------- */
+try { $('proxyUrl').value = localStorage.getItem('m8kProxyUrl') || ''; $('proxyAdmin').value = localStorage.getItem('m8kProxyAdmin') || ''; } catch {}
+const saveProxy = () => { try { localStorage.setItem('m8kProxyUrl', $('proxyUrl').value.trim()); localStorage.setItem('m8kProxyAdmin', $('proxyAdmin').value); } catch {} };
+$('proxyUrl').addEventListener('change', saveProxy); $('proxyAdmin').addEventListener('change', saveProxy);
+
+/** Mint a proxy token for a real login. Returns the token (the real creds stay on the proxy). */
+async function proxyMint(payload) {
+  const base = $('proxyUrl').value.trim().replace(/\/+$/, '');
+  const admin = $('proxyAdmin').value;
+  if (!base || !admin) throw new Error('Enter the proxy address and admin token under “Proxy settings”.');
+  saveProxy();
+  const r = await fetch(base + '/admin/tokens', { method: 'POST', headers: { 'X-Admin-Token': admin, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error || ''; } catch {} throw new Error('Proxy rejected this (' + (m || ('HTTP ' + r.status)) + '). Check the address and admin token.'); }
+  return (await r.json()).token;
+}
+
+/** Replace a login's real server/credentials with a proxy address + token, in place. */
+async function routeViaProxy(login, code) {
+  const base = $('proxyUrl').value.trim().replace(/\/+$/, '');
+  if (login.type === 'xtream') {
+    const token = await proxyMint({ name: login.name || code, type: 'xtream', server: login.server, user: login.user, pass: login.pass });
+    login.server = base + '/t/' + token; login.user = 'x'; login.pass = 'x';
+    if (login.epgUrl && !/\/t\/[^/]+\//.test(login.epgUrl)) delete login.epgUrl; // guide comes back through the proxied server
+  } else {
+    const real = new URL(login.url);
+    const token = await proxyMint({ name: login.name || code, type: 'm3u', server: real.origin, user: real.searchParams.get('username') || '', pass: real.searchParams.get('password') || '' });
+    real.searchParams.set('username', 'x'); real.searchParams.set('password', 'x');
+    login.url = base + '/t/' + token + real.pathname + '?' + real.searchParams.toString();
+  }
 }
 $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.t); });
 function fill(c) {
@@ -372,6 +415,12 @@ $('f').addEventListener('submit', async e => {
   } else {
     Object.assign(login, { portal: v('portal'), mac: v('mac') });
     if (!login.portal || !login.mac) { $('formErr').textContent = 'Fill in the portal address and MAC address.'; return; }
+  }
+  if ($('hideNet').checked && (type === 'xtream' || type === 'm3u')) {
+    $('send').disabled = true; status('wait', 'Setting up the proxy…');
+    try { await routeViaProxy(login, v('cname') || code); }
+    catch (err) { status('bad', 'Proxy setup failed', ' ' + (err && err.message ? err.message : '')); $('send').disabled = false; return; }
+    $('send').disabled = false;
   }
   const t = tvs[code] || (tvs[code] = {});
   if (v('cname')) t.label = v('cname');
