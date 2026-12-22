@@ -1,6 +1,23 @@
 // M3U / M3U8 playlists, including catch-up attributes and series detection.
 import type { Catalog, Channel, Episode, Movie, Series } from './types';
 import { cleanTitle } from '../core/names';
+import { head } from '../core/http';
+
+/**
+ * If the same playlist link is reachable over HTTPS, returns the https URL to store in its place;
+ * otherwise null, which keeps the current http link. M3U links often carry the username and
+ * password in the query string, so upgrading stops those travelling in plain text.
+ */
+export async function secureM3U(url: string): Promise<string | null> {
+  if (!/^http:\/\//i.test(url.trim())) return null;
+  const https = url.trim().replace(/^http:/i, 'https:');
+  try {
+    await head(https);
+    return https;
+  } catch {
+    return null;
+  }
+}
 
 const ATTR = /([\w-]+)="([^"]*)"/g;
 

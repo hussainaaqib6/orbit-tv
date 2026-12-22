@@ -20,6 +20,8 @@ export interface Source {
   mac?: string;
   /** Extra guide link for this source. */
   epgUrl?: string;
+  /** Set once the app has checked whether this source is reachable over HTTPS (so it isn't re-probed). */
+  httpsChecked?: boolean;
   // Filled in when the source loads
   expires?: number;
   timezone?: string;

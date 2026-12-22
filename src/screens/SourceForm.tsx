@@ -3,9 +3,11 @@ import { withStartup } from '../sources/loadState';
 import { useState } from 'preact/hooks';
 import { addSource, updateSource, reload, saveM3UFile, sources } from '../sources/library';
 import type { Source, SourceType } from '../sources/types';
-import { looksLikeM3U } from '../sources/m3u';
+import { looksLikeM3U, secureM3U } from '../sources/m3u';
+import { secureXtream } from '../sources/xtream';
 import { normaliseMac } from '../sources/stalker';
 import { toast } from '../ui/overlays';
+import { requirePin } from '../ui/pin';
 import { Icon, type IconName } from '../ui/icons';
 import { PLATFORM } from '../core/platform';
 
@@ -46,7 +48,15 @@ export function SourceForm({ existing, onDone, kind: startKind, compact }: { exi
   const [fileText, setFileText] = useState<{ name: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // A saved playlist opens with its login hidden, so the server address can't be read off the screen.
+  // "Reveal" asks for the PIN (if one is set) before showing the fields for editing.
+  const [revealed, setRevealed] = useState(!existing);
+  const masked = !!existing && !revealed;
   const set = (k: keyof typeof f) => (v: string) => setF(x => ({ ...x, [k]: v }));
+
+  const reveal = async () => {
+    if (await requirePin('View the saved login details')) setRevealed(true);
+  };
 
   const pickFile = () => {
     const input = document.createElement('input');
@@ -67,6 +77,18 @@ export function SourceForm({ existing, onDone, kind: startKind, compact }: { exi
   const submit = async (e: Event) => {
     e.preventDefault();
     setError('');
+    // Login still hidden: only the name and guide link are editable, so leave the credentials as they are.
+    if (existing && masked) {
+      const epg = f.epgUrl.trim();
+      const epgChanged = (epg || undefined) !== (existing.epgUrl || undefined);
+      updateSource(existing.id, { name: f.name.trim() || existing.name, epgUrl: epg || undefined });
+      setBusy(true);
+      if (epgChanged) await withStartup(() => reload(true));
+      setBusy(false);
+      toast('Saved');
+      onDone?.();
+      return;
+    }
     let data: Omit<Source, 'id' | 'enabled'>;
     const type: SourceType = kind === 'file' ? 'm3u' : kind;
     if (kind === 'xtream') {
@@ -86,6 +108,18 @@ export function SourceForm({ existing, onDone, kind: startKind, compact }: { exi
     if (f.epgUrl.trim()) data.epgUrl = f.epgUrl.trim();
 
     setBusy(true);
+    // Prefer HTTPS when the provider offers it, so the login never travels in plain text. If it
+    // doesn't, the http address is kept exactly as entered.
+    data.httpsChecked = true;
+    try {
+      if (kind === 'xtream' && data.server) {
+        const secure = await secureXtream(data.server, data.user ?? '', data.pass ?? '');
+        if (secure) data.server = secure;
+      } else if (kind === 'm3u' && data.url) {
+        const secure = await secureM3U(data.url);
+        if (secure) data.url = secure;
+      }
+    } catch { /* keep http */ }
     let id: string;
     if (existing) { updateSource(existing.id, { ...data, error: '' }); id = existing.id; }
     else id = addSource(data).id;
@@ -101,32 +135,37 @@ export function SourceForm({ existing, onDone, kind: startKind, compact }: { exi
 
   return (
     <form class="form" onSubmit={submit}>
-      <div class={`choice${compact ? ' si-kinds' : ''}`} style={{ marginBottom: compact ? '1rem' : '1.4rem' }} data-nav-group>
-        {KINDS.filter(k => !(compact && k.id === 'file' && PLATFORM === 'android')).map(k => <button type="button" key={k.id} class={`chip${kind === k.id ? ' on' : ''}`} onClick={() => setKind(k.id)} data-autofocus={kind === k.id || undefined}>{k.label}</button>)}
-      </div>
-      {kind === 'xtream' && (
+      {masked && <MaskedLogin existing={existing!} onReveal={reveal} />}
+      {!masked && (
         <>
-          <Field compact={compact} label="Server address" icon="tv" value={f.server} onInput={set('server')} type="url" placeholder="http://example.com:8080" />
-          <div class={compact ? '' : 'row'} style={{ alignItems: 'flex-start' }}>
-            <div style={{ flex: 1 }}><Field compact={compact} label="Username" icon="account" value={f.user} onInput={set('user')} placeholder="Press OK to type" /></div>
-            <div style={{ flex: 1 }}><Field compact={compact} label="Password" icon="lock" value={f.pass} onInput={set('pass')} type="password" placeholder="Press OK to type" /></div>
+          <div class={`choice${compact ? ' si-kinds' : ''}`} style={{ marginBottom: compact ? '1rem' : '1.4rem' }} data-nav-group>
+            {KINDS.filter(k => !(compact && k.id === 'file' && PLATFORM === 'android')).map(k => <button type="button" key={k.id} class={`chip${kind === k.id ? ' on' : ''}`} onClick={() => setKind(k.id)} data-autofocus={kind === k.id || undefined}>{k.label}</button>)}
           </div>
-        </>
-      )}
-      {kind === 'm3u' && <Field compact={compact} label="Playlist link" icon="list" value={f.url} onInput={set('url')} type="url" placeholder="http://example.com/get.php?username=…&type=m3u_plus" hint="If your provider gave you an Xtream login too, use that instead: it loads faster and includes catch-up." />}
-      {kind === 'file' && (
-        <div class="field">
-          <span>Playlist file</span>
-          <div class="row">
-            <button type="button" class="btn" onClick={pickFile}><Icon name="file" />{fileText ? 'Choose another file' : 'Choose a file'}</button>
-            <span class="muted">{fileText?.name ?? (existing?.fromFile ? 'Saved file' : '')}</span>
-          </div>
-        </div>
-      )}
-      {kind === 'stalker' && (
-        <>
-          <Field compact={compact} label="Portal address" icon="tv" value={f.portal} onInput={set('portal')} type="url" placeholder="http://portal.example.com/c/" />
-          <Field compact={compact} label="MAC address" icon="remote" value={f.mac} onInput={set('mac')} placeholder="00:1A:79:12:34:56" />
+          {kind === 'xtream' && (
+            <>
+              <Field compact={compact} label="Server address" icon="tv" value={f.server} onInput={set('server')} type="url" placeholder="http://example.com:8080" />
+              <div class={compact ? '' : 'row'} style={{ alignItems: 'flex-start' }}>
+                <div style={{ flex: 1 }}><Field compact={compact} label="Username" icon="account" value={f.user} onInput={set('user')} placeholder="Press OK to type" /></div>
+                <div style={{ flex: 1 }}><Field compact={compact} label="Password" icon="lock" value={f.pass} onInput={set('pass')} type="password" placeholder="Press OK to type" /></div>
+              </div>
+            </>
+          )}
+          {kind === 'm3u' && <Field compact={compact} label="Playlist link" icon="list" value={f.url} onInput={set('url')} type="url" placeholder="http://example.com/get.php?username=…&type=m3u_plus" hint="If your provider gave you an Xtream login too, use that instead: it loads faster and includes catch-up." />}
+          {kind === 'file' && (
+            <div class="field">
+              <span>Playlist file</span>
+              <div class="row">
+                <button type="button" class="btn" onClick={pickFile}><Icon name="file" />{fileText ? 'Choose another file' : 'Choose a file'}</button>
+                <span class="muted">{fileText?.name ?? (existing?.fromFile ? 'Saved file' : '')}</span>
+              </div>
+            </div>
+          )}
+          {kind === 'stalker' && (
+            <>
+              <Field compact={compact} label="Portal address" icon="tv" value={f.portal} onInput={set('portal')} type="url" placeholder="http://portal.example.com/c/" />
+              <Field compact={compact} label="MAC address" icon="remote" value={f.mac} onInput={set('mac')} placeholder="00:1A:79:12:34:56" />
+            </>
+          )}
         </>
       )}
       {(!compact || more) && (
@@ -147,4 +186,30 @@ export function SourceForm({ existing, onDone, kind: startKind, compact }: { exi
 
 function hostName(u: string): string {
   try { return new URL(/^https?:/i.test(u) ? u : 'http://' + u).hostname.replace(/^www\./, ''); } catch { return 'My playlist'; }
+}
+
+const DOTS = '••••••••••••';
+
+/** A saved playlist's login, shown hidden. The real values are revealed (behind the PIN) before editing. */
+function MaskedLogin({ existing, onReveal }: { existing: Source; onReveal: () => void }) {
+  const typeLabel = existing.type === 'xtream' ? 'Xtream Codes' : existing.type === 'stalker' ? 'MAC portal' : existing.fromFile ? 'M3U file' : 'M3U link';
+  const rows: [string, boolean][] = existing.type === 'xtream'
+    ? [['Server address', true], ['Username', true], ['Password', true]]
+    : existing.type === 'stalker'
+      ? [['Portal address', true], ['MAC address', true]]
+      : [['Playlist link', !existing.fromFile]];
+  return (
+    <div class="field">
+      <span>{typeLabel}</span>
+      <div class="card" style={{ display: 'grid', gap: '0.4rem', padding: '0.8rem 1rem', marginBottom: '0.8rem' }}>
+        {rows.filter(([, show]) => show).map(([label]) => (
+          <div key={label} class="row" style={{ justifyContent: 'space-between', gap: '1rem' }}>
+            <span class="muted">{label}</span><span class="tnum" aria-label="hidden">{DOTS}</span>
+          </div>
+        ))}
+        <p class="hint" style={{ margin: 0 }}>Hidden so it can't be read off the screen. Reveal it to change the login.</p>
+      </div>
+      <button type="button" class="btn" onClick={onReveal}><Icon name="lock" />Reveal to edit login</button>
+    </div>
+  );
 }
