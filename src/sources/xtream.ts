@@ -11,6 +11,27 @@ export function xtBase(server: string): string {
   return s.replace(/\/(player_api\.php|get\.php|xmltv\.php).*$/i, '');
 }
 
+/**
+ * If the provider also serves this account over HTTPS, returns the https base to store in its place
+ * (so the login and stream URLs stop travelling in plain text). Returns null when https isn't
+ * available, which keeps the current http behaviour untouched. Only an https base that actually
+ * authenticates the account is accepted, so a stray TLS service on the host can't hijack it.
+ */
+export async function secureXtream(server: string, user: string, pass: string): Promise<string | null> {
+  const base = xtBase(server);
+  if (/^https:/i.test(base)) return null;
+  const hostPort = base.replace(/^https?:\/\//i, '');
+  const host = hostPort.replace(/:\d+$/, '');
+  const q = `username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
+  for (const cand of [...new Set([`https://${hostPort}`, `https://${host}`])]) {
+    try {
+      const info = await request<XtInfo>(`${cand}/player_api.php?${q}`, { timeoutMs: 6000 });
+      if (info?.user_info && +(info.user_info.auth ?? 0) !== 0) return cand;
+    } catch { /* not available over https: keep http */ }
+  }
+  return null;
+}
+
 const creds = (src: Source) => ({ u: encodeURIComponent(src.user ?? ''), p: encodeURIComponent(src.pass ?? '') });
 const query = (src: Source) => `username=${encodeURIComponent(src.user ?? '')}&password=${encodeURIComponent(src.pass ?? '')}`;
 const api = <T>(src: Source, action: string, extra = '', progressId?: string) =>

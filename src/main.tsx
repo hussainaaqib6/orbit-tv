@@ -4,7 +4,7 @@ import './styles/player.css';
 import './styles/legacy.css';
 import { App } from './app/App';
 import { store } from './core/storage';
-import { start, sources } from './sources/library';
+import { start, sources, upgradeSourcesToHttps } from './sources/library';
 import { withStartup } from './sources/loadState';
 
 /** Older TV WebViews (before Chromium 84) ignore `gap` in flex rows; switch on the margin fallbacks. */
@@ -23,8 +23,12 @@ async function boot() {
   await store.restore();
   render(<App />, document.getElementById('app')!);
   if (sources.value.length) {
-    // After start-up, quietly check favourite series for new episodes.
-    withStartup(start).then(() => setTimeout(() => import('./services/newEpisodes').then(m => m.checkNewEpisodes()), 20000));
+    // After start-up, quietly check favourite series for new episodes, and upgrade any still-http
+    // playlists to HTTPS in the background so the login stops travelling in plain text.
+    withStartup(start).then(() => {
+      void upgradeSourcesToHttps();
+      setTimeout(() => import('./services/newEpisodes').then(m => m.checkNewEpisodes()), 20000);
+    });
   }
 }
 boot();

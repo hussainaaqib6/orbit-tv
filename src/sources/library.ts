@@ -4,9 +4,10 @@ import { signal, computed, batch } from '@preact/signals';
 import { store } from '../core/storage';
 import { cache } from '../core/idb';
 import { getText, friendlyError } from '../core/http';
+import { sealSources, openSources } from '../core/secret';
 import { uid } from '../core/format';
-import { loadXtream } from './xtream';
-import { parseM3U, looksLikeM3U } from './m3u';
+import { loadXtream, secureXtream } from './xtream';
+import { parseM3U, looksLikeM3U, secureM3U } from './m3u';
 import { loadStalker, loadStalkerGuide } from './stalker';
 import { emptyGuide, guideIdFor, nowNext, parseXMLTV, wantedFor } from './epg';
 import { guide, programmesById, prefetchGuide, setMemoryGuide, useNativeGuide, memoryEntries, NATIVE_GUIDE } from './guideStore';
@@ -131,7 +132,7 @@ export function updateSettings(patch: Partial<Settings>) {
 
 /* ------------------------------ viewer data ------------------------------ */
 
-export const sources = signal<Source[]>(store.get<Source[]>('sources', []));
+export const sources = signal<Source[]>(openSources(store.get<Source[]>('sources', [])));
 export const favourites = signal<string[]>(store.get<string[]>('favourites', []));
 /** Recently played channel keys, newest first. */
 export const recentChannels = signal<string[]>(store.get<string[]>('recentChannels', []));
@@ -296,7 +297,30 @@ export function groupsOf<T extends { group: string }>(items: T[], kind?: string)
 /* ------------------------------ sources ------------------------------ */
 
 export function saveSources() {
-  store.set('sources', sources.value);
+  // Sensitive fields (server, login, links) are encrypted at rest; see core/secret.ts.
+  store.set('sources', sealSources(sources.value));
+}
+
+/**
+ * Once per source, check whether an existing http playlist is also reachable over HTTPS and, if so,
+ * switch it so the login stops travelling in plain text. Best-effort and silent: a source that
+ * isn't on https stays exactly as it was. New ones are already checked when they're saved.
+ */
+export async function upgradeSourcesToHttps(): Promise<void> {
+  for (const s of [...sources.value]) {
+    if (!s.enabled || s.httpsChecked) continue;
+    try {
+      if (s.type === 'xtream' && s.server) {
+        const secure = await secureXtream(s.server, s.user ?? '', s.pass ?? '');
+        updateSource(s.id, { server: secure ?? s.server, httpsChecked: true });
+      } else if (s.type === 'm3u' && s.url && !s.fromFile) {
+        const secure = await secureM3U(s.url);
+        updateSource(s.id, { url: secure ?? s.url, httpsChecked: true });
+      } else {
+        updateSource(s.id, { httpsChecked: true });
+      }
+    } catch { /* leave this source as it is */ }
+  }
 }
 
 export function addSource(s: Omit<Source, 'id' | 'enabled'>): Source {
