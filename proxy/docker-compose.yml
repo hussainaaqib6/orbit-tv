@@ -1,0 +1,36 @@
+services:
+  matrix-proxy:
+    build: .
+    container_name: matrix-proxy
+    restart: unless-stopped
+    environment:
+      # A long random secret for the /admin API. Generate with: openssl rand -hex 24
+      ADMIN_TOKEN: "change-me-to-a-long-random-secret"
+      TZ: "Europe/London"
+    volumes:
+      - ./data:/data
+    expose:
+      - "8091"
+
+  # Caddy terminates HTTPS for you with an automatic Let's Encrypt certificate, so the box talks to
+  # the proxy over https and nothing travels in plain text.
+  caddy:
+    image: caddy:2
+    container_name: matrix-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # The domain you point at this server (an A record to its public IP).
+      PROXY_DOMAIN: "api.example.com"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - matrix-proxy
+
+volumes:
+  caddy_data:
+  caddy_config:

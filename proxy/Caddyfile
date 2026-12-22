@@ -1,0 +1,8 @@
+# Automatic HTTPS for the proxy. Caddy fetches and renews a Let's Encrypt certificate for the
+# domain in PROXY_DOMAIN and forwards everything to the Node proxy on the internal network.
+{$PROXY_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy matrix-proxy:8091 {
+		flush_interval -1
+	}
+}
