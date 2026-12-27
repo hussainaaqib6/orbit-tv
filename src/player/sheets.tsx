@@ -63,6 +63,20 @@ function SubtitlesBody() {
             <button class="chip" onClick={() => P.nudgeSubtitles(1)}>+1 s</button>
             <button class="chip" onClick={() => { P.subDelay.value = 0; }}>Reset</button>
           </div>
+          {ext && P.canAutoSync() && (
+            <>
+              <div class="sheet-label">Auto-sync</div>
+              <SheetItem
+                icon={<Icon name="refresh" />}
+                label={P.autoSyncing.value ? 'Auto-syncing to the audio…' : 'Auto-sync to audio'}
+                sub={P.autoSyncing.value ? 'Can take up to a minute' : 'Lines subtitles up automatically'}
+                onClick={() => {
+                  if (P.autoSyncing.value) return;
+                  toast('Auto-syncing to the audio — this can take up to a minute…');
+                  P.autoSyncSubtitles().then(msg => { toast(msg); if (/auto-synced/.test(msg)) closeSheet(); });
+                }} />
+            </>
+          )}
           {ext && (
             <>
               <div class="sheet-label">Still drifting out as it plays? Line it up from two points</div>
