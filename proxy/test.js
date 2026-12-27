@@ -50,6 +50,11 @@ async function main() {
   process.env.ADMIN_TOKEN = ADMIN;
   process.env.PORT = String(PORT);
   process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mxproxy-'));
+  // Stub aligner: ignores the video, appends a unique marker to the subtitle, so we can test the
+  // endpoint and caching without ffsubsync/ffmpeg. A cache hit returns the identical marker.
+  const stub = path.join(process.env.DATA_DIR, 'stub-aligner.js');
+  fs.writeFileSync(stub, "const fs=require('fs');fs.writeFileSync(process.argv[4],fs.readFileSync(process.argv[3],'utf8')+'\\n; aligned '+Math.random());");
+  process.env.ALIGN_CMD = `node ${stub} {video} {in} {out}`;
   require('./matrix-proxy.js');
   const BASE = `http://127.0.0.1:${PORT}`;
   for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/health')).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 50)); }
@@ -84,6 +89,20 @@ async function main() {
   ok('m3u: provider origin removed', !body.includes(`127.0.0.1:${upstream.address().port}`));
   ok('m3u: real credentials removed', !body.includes(REAL_USER) && !body.includes(REAL_PASS));
   ok('m3u: points back at the proxy', body.includes(`https://api.example.com/t/${token}/`));
+
+  // 6b) Audio auto-align (VOD/series), with caching.
+  const srt = '1\n00:00:05,000 --> 00:00:07,000\nHello\n';
+  const al1 = await fetch(`${BASE}/t/${token}/align`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/movie/x/x/7.mkv', srt }) });
+  ok('align: 200', al1.status === 200);
+  ok('align: first run is a cache miss', al1.headers.get('x-align-cache') === 'miss');
+  const aligned1 = await al1.text();
+  ok('align: returns the aligned subtitle', aligned1.startsWith(srt) && aligned1.includes('aligned'));
+  const al2 = await fetch(`${BASE}/t/${token}/align`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/movie/x/x/7.mkv', srt }) });
+  ok('align: identical request is served from cache', al2.headers.get('x-align-cache') === 'hit');
+  ok('align: cached body is identical (aligner not re-run)', (await al2.text()) === aligned1);
+  ok('align: live paths refused', (await fetch(`${BASE}/t/${token}/align`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/live/x/x/7.ts', srt }) })).status === 400);
+  ok('align: missing srt refused', (await fetch(`${BASE}/t/${token}/align`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/movie/x/x/7.mkv' }) })).status === 400);
+  ok('align: GET not allowed', (await fetch(`${BASE}/t/${token}/align`)).status === 405);
 
   // 7) Unknown token refused.
   ok('unknown token -> 404', (await fetch(`${BASE}/t/not-a-real-token/player_api.php`)).status === 404);
