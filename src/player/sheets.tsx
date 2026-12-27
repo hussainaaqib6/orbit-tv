@@ -63,9 +63,30 @@ function SubtitlesBody() {
             <button class="chip" onClick={() => P.nudgeSubtitles(1)}>+1 s</button>
             <button class="chip" onClick={() => { P.subDelay.value = 0; }}>Reset</button>
           </div>
+          {ext && P.canAutoSync() && (
+            <>
+              <div class="sheet-label">Auto-sync</div>
+              <SheetItem
+                icon={<Icon name="refresh" />}
+                label={P.autoSyncing.value ? 'Auto-syncing to the audio…' : 'Auto-sync to audio'}
+                sub={P.autoSyncing.value ? 'Can take up to a minute' : 'Lines subtitles up automatically'}
+                onClick={() => {
+                  if (P.autoSyncing.value) return;
+                  toast('Auto-syncing to the audio — this can take up to a minute…');
+                  P.autoSyncSubtitles().then(msg => { toast(msg); if (/auto-synced/.test(msg)) closeSheet(); });
+                }} />
+            </>
+          )}
           {ext && (
             <>
-              <div class="sheet-label">Drifting further out as the film goes on? Correct the frame rate</div>
+              <div class="sheet-label">Still drifting out as it plays? Line it up from two points</div>
+              <SheetItem
+                icon={<Icon name="clock" />}
+                label={P.syncPoints.value.length === 0 ? 'Set first point (on a line now)' : 'Set second point (on a later line)'}
+                sub={P.syncPoints.value.length === 0 ? 'Play to a line, then tap' : 'Play near the end to a line, then tap'}
+                onClick={() => { const msg = P.addSyncPoint(); toast(msg); if (/lined up/.test(msg)) closeSheet(); }} />
+              {P.syncPoints.value.length > 0 && <button class="chip" style={{ margin: '0 0.9rem' }} onClick={() => P.clearSyncPoints()}>Cancel sync</button>}
+              <div class="sheet-label">Or correct a known frame-rate mismatch</div>
               {RATE_PRESETS.map(r => <SheetItem key={r.label} label={r.label} checked={Math.abs(P.subRate.value - r.rate) < 1e-6} onClick={() => { P.subRate.value = r.rate; }} />)}
             </>
           )}

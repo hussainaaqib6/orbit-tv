@@ -67,6 +67,21 @@ In Matrix 8K Player add (or push from the admin panel) an **Xtream Codes** playl
 The box now stores only the proxy URL, the token and the placeholders — no real panel. (On the device
 those are encrypted at rest and hidden in the edit screen too.)
 
+## Automatic subtitle sync (VOD / series)
+
+When a film or episode is played through the proxy, the app can line a downloaded subtitle up against
+the stream's **audio** automatically (ffsubsync), fixing both offset and drift with no tapping. In the
+app it's **Subtitles → Auto-sync to audio** (shown only for proxied VOD/series).
+
+- `POST /t/<token>/align` with `{ "path": "/movie/x/x/123.mkv", "srt": "<raw srt>" }` → returns the
+  corrected `.srt`. The proxy reads the title's audio from the provider and runs the aligner.
+- **Cached per (title, subtitle):** each title aligns once, then every viewer reuses the result
+  (`X-Align-Cache: hit`). Cache lives in `DATA_DIR/align`.
+- Cost: no fees (ffsubsync + ffmpeg are free). The real cost is bandwidth — aligning a title reads its
+  whole audio track (≈ one download of that file from the provider), once, then it's cached. CPU is
+  minor. Tune `ALIGN_MAX_CONCURRENT` (default 1) and `ALIGN_TIMEOUT_MS` (default 180000).
+- Live TV can't be auto-synced (no fixed file); use the app's two-point manual sync there.
+
 ## Honest limits
 
 - The network still sees *that* the box talks to your domain — it just learns nothing about the
@@ -83,6 +98,7 @@ those are encrypted at rest and hidden in the edit screen too.)
 |---|---|
 | `GET /health` | Liveness + token count |
 | `GET /t/<token>/…` | Relay to the token's provider (creds swapped in) |
+| `POST /t/<token>/align` | Audio-align a subtitle for a VOD/series title (cached) |
 | `POST /admin/tokens` | Mint a token (needs `X-Admin-Token`) |
 | `GET /admin/tokens` | List tokens without credentials |
 | `DELETE /admin/tokens/<token>` | Remove a token |

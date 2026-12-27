@@ -6,7 +6,7 @@ import { ScreenOrientation } from '@capacitor/screen-orientation';
 import type { Engine, EngineState, Rect, Track } from './engine';
 import { NativeEngine } from './native-engine';
 import { NATIVE, PLATFORM, IS_PHONE } from '../core/platform';
-import { friendlyError } from '../core/http';
+import { friendlyError, getText } from '../core/http';
 import { clamp } from '../core/format';
 import type { Channel, Playable } from '../sources/types';
 import { noteChannelPlayed, resume, saveResume, settings, recentChannels, itemIndex, type Aspect } from '../sources/library';
@@ -17,7 +17,7 @@ import { pad } from '../ui/pin';
 import { booting } from '../sources/loadState';
 import { OrbitPlayer } from '../core/native';
 import { channelPlayable, channelUrl, episodeList, episodePlayable, liveFormat } from './playables';
-import { cueAt, parseSubtitles, pickSubtitleTrack, type Cue } from '../services/subtitles';
+import { cueAt, parseSubtitles, pickSubtitleTrack, solveSync, type Cue } from '../services/subtitles';
 
 export type Mode = 'off' | 'preview' | 'full';
 
@@ -31,9 +31,13 @@ export const isLive = signal(false);
 export const seekable = signal(false);
 export const tracks = signal<Track[]>([]);
 export const embeddedCue = signal('');
-export const external = signal<{ label: string; cues: Cue[] } | null>(null);
+export const external = signal<{ label: string; cues: Cue[]; raw?: string } | null>(null);
+/** True while an audio auto-align request to the proxy is in flight. */
+export const autoSyncing = signal(false);
 export const subDelay = signal(0);
 export const subRate = signal(1);
+/** Anchors captured for two-point subtitle sync: real video time paired with a subtitle timestamp. */
+export const syncPoints = signal<{ real: number; cue: number }[]>([]);
 export const aspect = signal<Aspect>('fit');
 export const zoom = signal(1);
 export const speed = signal(1);
@@ -139,6 +143,7 @@ export async function play(p: Playable, o: PlayOptions = {}) {
     external.value = null;
     subDelay.value = 0;
     subRate.value = 1;
+    syncPoints.value = [];
     speed.value = 1;
     state.value = 'loading';
     aspect.value = p.kind === 'live' ? settings.value.aspectLive : settings.value.aspectVod;
@@ -340,9 +345,10 @@ export function loadExternalSubtitles(text: string, label: string): number {
   if (!cues.length) throw new Error('That subtitle file has no readable lines.');
   engine?.selectTrack('text', null);
   batch(() => {
-    external.value = { label, cues };
+    external.value = { label, cues, raw: text };
     subDelay.value = 0;
     subRate.value = 1;
+    syncPoints.value = [];
   });
   return cues.length;
 }
@@ -352,6 +358,64 @@ export function subtitlesOff() {
   embeddedCue.value = '';
 }
 export const nudgeSubtitles = (sec: number) => { subDelay.value = Math.round((subDelay.value + sec) * 100) / 100; };
+
+/** The subtitle timestamp nearest to time `t` (in the file's own timeline). */
+function nearestCueStart(cues: Cue[], t: number): number {
+  let lo = 0, hi = cues.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (cues[mid].start < t) lo = mid + 1; else hi = mid; }
+  const a = cues[Math.max(0, lo - 1)].start, b = cues[lo].start;
+  return Math.abs(a - t) <= Math.abs(b - t) ? a : b;
+}
+
+/**
+ * Two-point sync. The viewer plays to a line and taps once (early), then again later (near the end).
+ * From the two anchors the app solves the exact delay AND speed, so subtitles that drift — a frame-rate
+ * mismatch a single offset can't fix — line up for the whole video. Returns a message for the UI.
+ */
+export function addSyncPoint(): string {
+  const ext = external.value;
+  if (!ext?.cues.length) return 'Open subtitles first.';
+  const t = (position.value - subDelay.value) * subRate.value;
+  const point = { real: position.value, cue: nearestCueStart(ext.cues, t) };
+  const pts = [...syncPoints.value, point];
+  if (pts.length < 2) {
+    syncPoints.value = pts;
+    return 'First point set. Play to a line near the end, then set the second point.';
+  }
+  const solved = solveSync(pts[pts.length - 2], pts[pts.length - 1]);
+  syncPoints.value = [];
+  if (!solved) return 'Those points are too close together or look mistaken — pick two lines you’re sure of, further apart.';
+  batch(() => { subRate.value = solved.rate; subDelay.value = solved.delay; });
+  return 'Subtitles lined up.';
+}
+export const clearSyncPoints = () => { syncPoints.value = []; };
+
+// A proxied film/episode: .../t/<token>/movie|series/... — the only case the proxy can auto-align.
+const ALIGN_URL = /^(https?:\/\/[^/]+\/t\/[^/]+)\/(movie|series)\/(.+)$/i;
+/** Whether "Auto-sync to audio" can run: a subtitle is loaded and the stream is proxied VOD/series. */
+export const canAutoSync = () => !!external.value?.raw && ALIGN_URL.test(current.value?.url ?? '');
+
+/**
+ * Ask the proxy to line the loaded subtitle up against the stream's audio (ffsubsync) and swap in the
+ * corrected cues. Only for proxied VOD/series; the proxy caches the result per title.
+ */
+export async function autoSyncSubtitles(): Promise<string> {
+  const ext = external.value;
+  const m = ALIGN_URL.exec(current.value?.url ?? '');
+  if (!ext?.raw || !m) return 'Auto-sync works only for films and series played through the proxy.';
+  autoSyncing.value = true;
+  try {
+    const aligned = await getText(`${m[1]}/align`, { method: 'POST', body: { path: `/${m[2]}/${m[3]}`, srt: ext.raw }, timeoutMs: 200000 });
+    const cues = parseSubtitles(aligned);
+    if (!cues.length) throw new Error('the aligner returned nothing');
+    batch(() => { external.value = { label: ext.label, cues, raw: aligned }; subDelay.value = 0; subRate.value = 1; syncPoints.value = []; });
+    return 'Subtitles auto-synced to the audio.';
+  } catch (e) {
+    return 'Could not auto-sync: ' + friendlyError(e);
+  } finally {
+    autoSyncing.value = false;
+  }
+}
 
 /** Try the same channel in the other format (MPEG-TS <-> HLS). */
 export function retryOtherFormat() {

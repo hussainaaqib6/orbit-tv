@@ -53,6 +53,19 @@ export function cueAt(cues: Cue[], time: number, delay = 0, rate = 1): string {
   return out.join('\n');
 }
 
+/**
+ * From two anchors — each a real video time paired with the subtitle timestamp that should show then —
+ * solve the delay and rate used by cueAt. Returns null if the anchors are too close together or the
+ * result is implausible (speed far from 1×), which usually means a mistaken tap.
+ */
+export function solveSync(p1: { real: number; cue: number }, p2: { real: number; cue: number }): { delay: number; rate: number } | null {
+  const dReal = p2.real - p1.real, dCue = p2.cue - p1.cue;
+  if (Math.abs(dReal) < 1 || Math.abs(dCue) < 1) return null;
+  const rate = dCue / dReal;
+  if (rate < 0.5 || rate > 2) return null;
+  return { rate, delay: Math.round((p1.real - p1.cue / rate) * 100) / 100 };
+}
+
 /** Frame-rate corrections offered in the subtitle menu. */
 export const RATE_PRESETS: { label: string; rate: number }[] = [
   { label: 'None', rate: 1 },

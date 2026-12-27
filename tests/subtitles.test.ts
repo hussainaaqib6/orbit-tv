@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSubtitles, cueAt, cueHtml } from '../src/services/subtitles';
+import { parseSubtitles, cueAt, cueHtml, solveSync } from '../src/services/subtitles';
 import { osHash, releaseSimilarity } from '../src/services/opensubtitles';
 
 const SRT = `\uFEFF1
@@ -72,5 +72,25 @@ describe('choosing a film\'s own subtitles', () => {
   });
   it('uses a single unlabelled track', () => {
     expect(pickSubtitleTrack([{ id: 'x', language: '', label: 'Subtitles 1' }], 'en')?.id).toBe('x');
+  });
+});
+
+describe('solveSync (two-point subtitle sync)', () => {
+  it('recovers the exact delay and rate from two anchors', () => {
+    // Subs drift as R = 1.2*S + 3 (both a speed error and an offset).
+    const s = solveSync({ real: 15, cue: 10 }, { real: 123, cue: 100 });
+    expect(s).not.toBeNull();
+    expect(s!.rate).toBeCloseTo(0.83333, 4);
+    expect(s!.delay).toBeCloseTo(3, 5);
+    // A third, un-anchored line now lands on the right cue: S=50 should map from R=63.
+    expect((63 - s!.delay) * s!.rate).toBeCloseTo(50, 5);
+  });
+
+  it('rejects anchors that are too close together', () => {
+    expect(solveSync({ real: 10, cue: 10 }, { real: 10.4, cue: 10.3 })).toBeNull();
+  });
+
+  it('rejects an implausible speed (a mistaken tap)', () => {
+    expect(solveSync({ real: 0, cue: 0 }, { real: 10, cue: 30 })).toBeNull();
   });
 });

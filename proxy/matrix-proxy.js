@@ -21,6 +21,10 @@
  *   PORT          default 8091 (plain HTTP; put Caddy/your load balancer in front for HTTPS).
  *   DATA_DIR      default ./data. Token map is kept in DATA_DIR/tokens.json.
  *   UPSTREAM_TIMEOUT_MS  default 20000 connect/first-byte timeout to the provider.
+ *   ALIGN_CMD     default 'ffsubsync {video} -i {in} -o {out}'. Runs audio-based subtitle alignment
+ *                 for VOD/series; tokens are substituted as separate argv (no shell).
+ *   ALIGN_MAX_CONCURRENT  default 1. How many alignments may run at once (each is CPU + bandwidth).
+ *   ALIGN_TIMEOUT_MS      default 180000 per alignment.
  */
 'use strict';
 const http = require('http');
@@ -28,9 +32,10 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { spawn } = require('child_process');
 const { URL } = require('url');
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const PORT = +process.env.PORT || 8091;
 const DATA = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -38,6 +43,15 @@ const TOKENS_FILE = path.join(DATA, 'tokens.json');
 const UPSTREAM_TIMEOUT = +process.env.UPSTREAM_TIMEOUT_MS || 20000;
 // Many IPTV panels reject browser user-agents, so present as a media player, like the app does.
 const UA = 'VLC/3.0.21 LibVLC/3.0.21';
+
+// Audio-based subtitle alignment (VOD/series only). The command reads the video's audio and shifts
+// the subtitle to match. {video} {in} {out} are substituted as separate argv (no shell), so a stream
+// URL can't inject anything. Results are cached per (video, subtitle), so each title aligns once.
+const ALIGN_DIR = path.join(DATA, 'align');
+const ALIGN_CMD = process.env.ALIGN_CMD || 'ffsubsync {video} -i {in} -o {out}';
+const ALIGN_MAX = Math.max(1, +process.env.ALIGN_MAX_CONCURRENT || 1);
+const ALIGN_TIMEOUT = +process.env.ALIGN_TIMEOUT_MS || 180000;
+const ALIGN_SRT_MAX = 4 * 1024 * 1024;
 
 if (!ADMIN_TOKEN || ADMIN_TOKEN.length < 12) {
   console.error('Set ADMIN_TOKEN to a secret of at least 12 characters, e.g. ADMIN_TOKEN=$(openssl rand -hex 24)');
@@ -192,6 +206,74 @@ function rewriteM3U(body, entry, req) {
   return out;
 }
 
+/* ------------------------------------ align ------------------------------------ */
+
+fs.mkdirSync(ALIGN_DIR, { recursive: true });
+let alignRunning = 0;
+const alignWaiters = [];
+function acquireAlign() {
+  if (alignRunning < ALIGN_MAX) { alignRunning++; return Promise.resolve(); }
+  return new Promise(resolve => alignWaiters.push(resolve));
+}
+function releaseAlign() {
+  alignRunning--;
+  const next = alignWaiters.shift();
+  if (next) { alignRunning++; next(); }
+}
+
+function runAligner(videoUrl, inFile, outFile) {
+  return new Promise((resolve, reject) => {
+    const argv = ALIGN_CMD.split(/\s+/).filter(Boolean).map(tok => tok === '{video}' ? videoUrl : tok === '{in}' ? inFile : tok === '{out}' ? outFile : tok);
+    const child = spawn(argv[0], argv.slice(1), { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', d => { if (err.length < 4000) err += d; });
+    const timer = setTimeout(() => child.kill('SIGKILL'), ALIGN_TIMEOUT);
+    child.on('error', e => { clearTimeout(timer); reject(e); });
+    child.on('close', code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error('aligner exited ' + code + (err ? ': ' + err.slice(-300) : ''))); });
+  });
+}
+
+async function handleAlign(req, res, entry) {
+  let body;
+  try { body = JSON.parse(await readBody(req) || '{}'); } catch { return json(res, 400, { error: 'invalid JSON' }); }
+  const relPath = String(body.path || '');
+  const srt = String(body.srt || '');
+  if (!/^\/(movie|series)\//i.test(relPath) || relPath.includes('..')) return json(res, 400, { error: 'align is for VOD/series paths only' });
+  if (!srt.trim()) return json(res, 400, { error: 'srt required' });
+  if (srt.length > ALIGN_SRT_MAX) return json(res, 413, { error: 'subtitle too large' });
+
+  const videoUrl = upstreamUrl(entry, relPath, '');
+  const key = crypto.createHash('sha256').update(videoUrl + '\n' + srt).digest('hex');
+  const cacheFile = path.join(ALIGN_DIR, key + '.srt');
+  try {
+    const cached = fs.readFileSync(cacheFile, 'utf8');
+    return sendSrt(res, cached, true);
+  } catch { /* not cached yet */ }
+
+  await acquireAlign();
+  const inFile = path.join(ALIGN_DIR, 'tmp-' + key + '.in.srt');
+  const outFile = path.join(ALIGN_DIR, 'tmp-' + key + '.out.srt');
+  try {
+    fs.writeFileSync(inFile, srt);
+    await runAligner(videoUrl, inFile, outFile);
+    const aligned = fs.readFileSync(outFile, 'utf8');
+    if (!aligned.trim()) throw new Error('aligner produced nothing');
+    fs.writeFileSync(cacheFile, aligned);
+    sendSrt(res, aligned, false);
+  } catch (e) {
+    if (!res.headersSent) json(res, 502, { error: 'could not align: ' + (e && e.message ? e.message : 'failed') });
+  } finally {
+    releaseAlign();
+    for (const f of [inFile, outFile]) { try { fs.unlinkSync(f); } catch { /* already gone */ } }
+  }
+}
+
+function sendSrt(res, text, cached) {
+  const b = Buffer.from(text, 'utf8');
+  res.writeHead(200, { 'Content-Type': 'application/x-subrip; charset=utf-8', 'Content-Length': b.length, 'Access-Control-Allow-Origin': '*', 'X-Align-Cache': cached ? 'hit' : 'miss' });
+  res.end(b);
+}
+
 /* ------------------------------------ server ------------------------------------ */
 
 const server = http.createServer(async (req, res) => {
@@ -208,9 +290,13 @@ const server = http.createServer(async (req, res) => {
   if (parts[0] === 't' && parts[1]) {
     const entry = tokens[parts[1]];
     if (!entry) return json(res, 404, { error: 'unknown token' });
-    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'method not allowed' });
     req._token = parts[1];
     const rest = '/' + parts.slice(2).join('/');
+    if (rest === '/align') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+      return handleAlign(req, res, entry);
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'method not allowed' });
     return forward(req, res, entry, rest, url.search || '');
   }
 
