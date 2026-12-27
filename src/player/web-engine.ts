@@ -182,5 +182,8 @@ export class WebEngine implements Engine {
     this.stop();
     clearInterval(this.timer);
     window.removeEventListener('resize', this.layout);
+    // Remove the <video> element, otherwise an empty one left in the page renders as an opaque black
+    // box over the native (ExoPlayer) surface after switching engines, hiding the picture.
+    this.v.remove();
   }
 }
