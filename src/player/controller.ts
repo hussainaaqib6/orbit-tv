@@ -17,7 +17,7 @@ import { pad } from '../ui/pin';
 import { booting } from '../sources/loadState';
 import { OrbitPlayer } from '../core/native';
 import { channelPlayable, channelUrl, episodeList, episodePlayable, liveFormat } from './playables';
-import { cueAt, parseSubtitles, pickSubtitleTrack, type Cue } from '../services/subtitles';
+import { cueAt, parseSubtitles, pickSubtitleTrack, solveSync, type Cue } from '../services/subtitles';
 
 export type Mode = 'off' | 'preview' | 'full';
 
@@ -34,6 +34,8 @@ export const embeddedCue = signal('');
 export const external = signal<{ label: string; cues: Cue[] } | null>(null);
 export const subDelay = signal(0);
 export const subRate = signal(1);
+/** Anchors captured for two-point subtitle sync: real video time paired with a subtitle timestamp. */
+export const syncPoints = signal<{ real: number; cue: number }[]>([]);
 export const aspect = signal<Aspect>('fit');
 export const zoom = signal(1);
 export const speed = signal(1);
@@ -139,6 +141,7 @@ export async function play(p: Playable, o: PlayOptions = {}) {
     external.value = null;
     subDelay.value = 0;
     subRate.value = 1;
+    syncPoints.value = [];
     speed.value = 1;
     state.value = 'loading';
     aspect.value = p.kind === 'live' ? settings.value.aspectLive : settings.value.aspectVod;
@@ -343,6 +346,7 @@ export function loadExternalSubtitles(text: string, label: string): number {
     external.value = { label, cues };
     subDelay.value = 0;
     subRate.value = 1;
+    syncPoints.value = [];
   });
   return cues.length;
 }
@@ -352,6 +356,37 @@ export function subtitlesOff() {
   embeddedCue.value = '';
 }
 export const nudgeSubtitles = (sec: number) => { subDelay.value = Math.round((subDelay.value + sec) * 100) / 100; };
+
+/** The subtitle timestamp nearest to time `t` (in the file's own timeline). */
+function nearestCueStart(cues: Cue[], t: number): number {
+  let lo = 0, hi = cues.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (cues[mid].start < t) lo = mid + 1; else hi = mid; }
+  const a = cues[Math.max(0, lo - 1)].start, b = cues[lo].start;
+  return Math.abs(a - t) <= Math.abs(b - t) ? a : b;
+}
+
+/**
+ * Two-point sync. The viewer plays to a line and taps once (early), then again later (near the end).
+ * From the two anchors the app solves the exact delay AND speed, so subtitles that drift — a frame-rate
+ * mismatch a single offset can't fix — line up for the whole video. Returns a message for the UI.
+ */
+export function addSyncPoint(): string {
+  const ext = external.value;
+  if (!ext?.cues.length) return 'Open subtitles first.';
+  const t = (position.value - subDelay.value) * subRate.value;
+  const point = { real: position.value, cue: nearestCueStart(ext.cues, t) };
+  const pts = [...syncPoints.value, point];
+  if (pts.length < 2) {
+    syncPoints.value = pts;
+    return 'First point set. Play to a line near the end, then set the second point.';
+  }
+  const solved = solveSync(pts[pts.length - 2], pts[pts.length - 1]);
+  syncPoints.value = [];
+  if (!solved) return 'Those points are too close together or look mistaken — pick two lines you’re sure of, further apart.';
+  batch(() => { subRate.value = solved.rate; subDelay.value = solved.delay; });
+  return 'Subtitles lined up.';
+}
+export const clearSyncPoints = () => { syncPoints.value = []; };
 
 /** Try the same channel in the other format (MPEG-TS <-> HLS). */
 export function retryOtherFormat() {
