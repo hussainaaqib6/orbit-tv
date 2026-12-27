@@ -1,0 +1,5 @@
+FRAMES home: Total frames rendered: 8;Janky frames: 8 (100.00%);50th percentile: 40ms;90th percentile: 42ms;99th percentile: 42ms;
+FRAMES live-categories: Total frames rendered: 61;Janky frames: 61 (100.00%);50th percentile: 53ms;90th percentile: 105ms;99th percentile: 129ms;
+FRAMES live-cards: Total frames rendered: 16;Janky frames: 16 (100.00%);50th percentile: 38ms;90th percentile: 44ms;99th percentile: 73ms;
+FRAMES channel-list-with-preview: Total frames rendered: 349;Janky frames: 340 (97.42%);50th percentile: 53ms;90th percentile: 85ms;99th percentile: 121ms;
+FRAMES multi-moving: Total frames rendered: 8;Janky frames: 8 (100.00%);50th percentile: 250ms;90th percentile: 300ms;99th percentile: 300ms;

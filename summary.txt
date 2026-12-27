@@ -1,0 +1,7 @@
+12-27 01:51:47.930  2610  2610 I Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] guide: 871740 programmes for 6012 channels in 120s 
+12-27 01:51:48.795  2610  2610 I Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 89 - Msg: [orbit] startup finished in 145s
+12-27 01:52:51.123  2610  2610 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 359345, pluginId: OrbitPlayer, methodName: guideQuery
+12-27 01:52:51.123  2610  2610 V Capacitor: callback: 359345, pluginId: OrbitPlayer, methodName: guideQuery, methodData: {"ids":["ch2400.uk","ch1200.uk","ch1320.uk","ch1440.uk","ch1560.uk","ch1680.uk","ch1800.uk","ch1920.uk","ch2040.uk","ch2160.uk","ch2280.uk","ch2520.uk","ch2640.uk","ch2760.uk","ch2880.uk","ch3000.uk","ch3120.uk","ch3240.uk","ch3360.uk","ch3480.uk","ch3600.uk","ch3720.uk","ch3840
+12-27 01:58:19.443  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020828, pluginId: OrbitPlayer, methodName: guideInfo
+12-27 01:58:19.444  9184  9184 V Capacitor: callback: 131020828, pluginId: OrbitPlayer, methodName: guideInfo, methodData: {}
+12-27 01:58:20.357  9184  9184 I Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 89 - Msg: [orbit] startup finished in 4s

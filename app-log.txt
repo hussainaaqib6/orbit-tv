@@ -1,0 +1,58 @@
+12-27 01:58:14.126   496   588 W InputDispatcher: channel 'a3b3494 com.matrixstreams.player/com.matrixstreams.player.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-27 01:58:15.363  9184  9184 D Capacitor: Registering plugin instance: OrbitPlayer
+12-27 01:58:16.195  9184  9184 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-27 01:58:16.197  9184  9184 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-27 01:58:16.605  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020825, pluginId: OrbitPlayer, methodName: addListener
+12-27 01:58:16.605  9184  9184 V Capacitor: callback: 131020825, pluginId: OrbitPlayer, methodName: addListener, methodData: {"eventName":"progress"}
+12-27 01:58:16.656  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020827, pluginId: OrbitPlayer, methodName: addListener
+12-27 01:58:16.656  9184  9184 V Capacitor: callback: 131020827, pluginId: OrbitPlayer, methodName: addListener, methodData: {"eventName":"key"}
+12-27 01:58:16.898  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] focus button.upd-skip "Please wait… (OK to skip"
+12-27 01:58:19.443  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020828, pluginId: OrbitPlayer, methodName: guideInfo
+12-27 01:58:19.444  9184  9184 V Capacitor: callback: 131020828, pluginId: OrbitPlayer, methodName: guideInfo, methodData: {}
+12-27 01:58:19.455  9184  9184 I Capacitor/Console: File: http://localhost/ - Line 337 - Msg: {"exists":true,"indexPath":"/data/user/0/com.matrixstreams.player/files/guide2-index.json"}
+12-27 01:58:19.456  9184  9237 D Capacitor: Handling local request: http://localhost/_capacitor_file_/data/user/0/com.matrixstreams.player/files/guide2-index.json
+12-27 01:58:20.045  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020829, pluginId: OrbitPlayer, methodName: download
+12-27 01:58:20.045  9184  9184 V Capacitor: callback: 131020829, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/10.0.2.2:8098\/player_api.php?username=test&password=test","name":"dl0","headers":{"Accept":"application\/json"},"timeoutMs":6000}
+12-27 01:58:20.357  9184  9184 I Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 89 - Msg: [orbit] startup finished in 4s
+12-27 01:58:20.400  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-27 01:58:20.612  9184  9280 D Capacitor: Sending plugin error: {"save":false,"callbackId":"131020829","pluginId":"OrbitPlayer","methodName":"download","success":false,"error":{"message":"SSLException: Unable to parse TLS packet header"}}
+12-27 01:58:20.614  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020830, pluginId: OrbitPlayer, methodName: download
+12-27 01:58:20.614  9184  9184 V Capacitor: callback: 131020830, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/10.0.2.2\/player_api.php?username=test&password=test","name":"dl1","headers":{"Accept":"application\/json"},"timeoutMs":6000}
+12-27 01:58:20.622  9184  9289 D Capacitor: Sending plugin error: {"save":false,"callbackId":"131020830","pluginId":"OrbitPlayer","methodName":"download","success":false,"error":{"message":"ConnectException: Failed to connect to \/10.0.2.2:443"}}
+12-27 01:58:20.628  9184  9184 V Capacitor: callback: 131020831, pluginId: Preferences, methodName: set, methodData: {"key":"orbit2.sources","value":"[{\"type\":\"xtream\",\"name\":\"Matrix\",\"server\":\"v1:IujSGYRkEwfdrrEco7Gw4wX3w9tfXg9Rcv3r+yOr930=\",\"user\":\"v1:SSKbiZQCYfzlAz+q5wKTnA==\",\"pass\":\"v1:NDMOG\/lObXCN36aIcG4H6w==\",\"id\":\"my56x4fvnutq6\",\"enabled\":true,\"expires\":1815616163000,\"timezone\":\"Europe\/London\",\"error\":\"\",\"loadedAt\":1798336185775,\"counts\":{\"live\":57000,\"movies\":188000,\"series\":50000},\"httpsChecked\":true}]"}
+12-27 01:58:21.654  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020832, pluginId: OrbitPlayer, methodName: download
+12-27 01:58:21.654  9184  9184 V Capacitor: callback: 131020832, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/ntfy.sh\/m8k-c902014ea9ca69f7d57fa96b3722\/json?poll=1&since=12h","name":"dl2","headers":{"Accept":"*\/*"},"timeoutMs":15000}
+12-27 01:58:23.907  9304  9304 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 01:58:23.908  9304  9304 I AndroidRuntime: Using default boot image
+12-27 01:58:23.908  9304  9304 I AndroidRuntime: Leaving lock profiling enabled
+12-27 01:58:23.972  9304  9304 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 01:58:23.978  9304  9304 D AndroidRuntime: Shutting down VM
+12-27 01:58:24.265  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] ok -> body
+12-27 01:58:24.365  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] focus button.cat.on "UK | Entertainment476"
+12-27 01:58:24.930  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020833, pluginId: OrbitPlayer, methodName: download
+12-27 01:58:24.932  9184  9184 V Capacitor: callback: 131020833, pluginId: OrbitPlayer, methodName: download, methodData: {"url":"https:\/\/github.com\/hussainaaqib6\/orbit-tv\/releases\/download\/latest\/version.json?t=1798336704652","name":"dl3","timeoutMs":15000}
+12-27 01:58:26.183  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020836, pluginId: OrbitPlayer, methodName: appInfo
+12-27 01:58:26.183  9184  9184 V Capacitor: callback: 131020836, pluginId: OrbitPlayer, methodName: appInfo, methodData: {}
+12-27 01:58:31.437  9323  9323 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 01:58:31.438  9323  9323 I AndroidRuntime: Using default boot image
+12-27 01:58:31.438  9323  9323 I AndroidRuntime: Leaving lock profiling enabled
+12-27 01:58:31.493  9323  9323 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 01:58:31.499  9323  9323 D AndroidRuntime: Shutting down VM
+12-27 01:58:31.507  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] back -> body
+12-27 01:58:31.641  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-27 01:58:32.565  9336  9336 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 01:58:32.566  9336  9336 I AndroidRuntime: Using default boot image
+12-27 01:58:32.566  9336  9336 I AndroidRuntime: Leaving lock profiling enabled
+12-27 01:58:32.612  9336  9336 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 01:58:32.617  9336  9336 D AndroidRuntime: Shutting down VM
+12-27 01:58:32.631  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] back -> button.gx-tile.big "Live TV57,000 channels"
+12-27 01:58:32.634  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] focus button.btn.quiet "Stay"
+12-27 01:58:35.098  9355  9355 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 01:58:35.099  9355  9355 I AndroidRuntime: Using default boot image
+12-27 01:58:35.099  9355  9355 I AndroidRuntime: Leaving lock profiling enabled
+12-27 01:58:35.145  9355  9355 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 01:58:35.149  9355  9355 D AndroidRuntime: Shutting down VM
+12-27 01:58:35.164  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] ok -> body
+12-27 01:58:35.186  9184  9184 D Capacitor/Console: File: http://localhost/assets/index-C_b20t6I.js - Line 1 - Msg: [orbit] focus button.gx-tile.big "Live TV57,000 channels"
+12-27 01:58:36.654  9184  9184 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 131020837, pluginId: OrbitPlayer, methodName: appInfo
+12-27 01:58:36.654  9184  9184 V Capacitor: callback: 131020837, pluginId: OrbitPlayer, methodName: appInfo, methodData: {}
